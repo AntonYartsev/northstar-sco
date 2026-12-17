@@ -10,6 +10,8 @@ Online demo: https://northstar.antonyartsev.com (read-only, no login; full Crunc
 
 Follow the [clean-clone installation guide](release/review-stage/INSTALL.md#full-install-from-a-clean-clone) to start SCO Community Edition 2026.1-1.7.3, import the pinned CrunchCo dataset, install the SCO modules and open Northstar locally.
 
+To install the SCO classes and REST apps as the IPM package `northstar-sco` instead, follow the IPM alternative in step 6 of the [same guide](release/review-stage/INSTALL.md#full-install-from-a-clean-clone). The SCO image has no IPM, so the guide installs IPM first.
+
 ## Try the warehouse workflow
 
 1. Open **Analytics Workbench** and read the supplier report. The December 11 snapshot has six suppliers, with 994 of 1,667 delivered lines on time (59.63%).
