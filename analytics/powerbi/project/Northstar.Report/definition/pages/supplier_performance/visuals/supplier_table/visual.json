@@ -1,0 +1,105 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "supplier_table",
+  "position": {
+    "x": 650,
+    "y": 240,
+    "z": 3,
+    "width": 610,
+    "height": 450,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SupplierPerformance"
+                    }
+                  },
+                  "Property": "supplierId"
+                }
+              },
+              "queryRef": "SupplierPerformance.supplierId",
+              "nativeQueryRef": "supplierId",
+              "active": true
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SupplierPerformance"
+                    }
+                  },
+                  "Property": "On Time"
+                }
+              },
+              "queryRef": "SupplierPerformance.On Time",
+              "nativeQueryRef": "On Time",
+              "active": true
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SupplierPerformance"
+                    }
+                  },
+                  "Property": "Eligible Shipments"
+                }
+              },
+              "queryRef": "SupplierPerformance.Eligible Shipments",
+              "nativeQueryRef": "Eligible Shipments",
+              "active": true
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SupplierPerformance"
+                    }
+                  },
+                  "Property": "Precise On-Time"
+                }
+              },
+              "queryRef": "SupplierPerformance.Precise On-Time",
+              "nativeQueryRef": "Precise On-Time",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Counts and precise ratio'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

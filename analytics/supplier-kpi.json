@@ -1,0 +1,25 @@
+{
+  "name": "HRSupplierOnTime",
+  "label": "Supplier on-time delivery",
+  "description": "Delivered shipments only; early or on-time versus committed arrival. Built-in SCO tolerance +/-8 hours. Snapshot data as of Dec 11, 2026; exclude unknown comparison status.",
+  "type": "DeepSee",
+  "status": "Active",
+  "issueKpi": false,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "SupplyShipmentCube",
+    "kpiMeasure": "%COUNT",
+    "valueType": "percentage",
+    "kpiConditions": [
+      "[status].[H1].[status].&[Delivered]",
+      "{[actualVsCommittedDelivery].[H1].[status].&[Early],[actualVsCommittedDelivery].[H1].[status].&[OnTime]}"
+    ],
+    "baseConditions": [
+      "[status].[H1].[status].&[Delivered]",
+      "{[actualVsCommittedDelivery].[H1].[status].&[Early],[actualVsCommittedDelivery].[H1].[status].&[OnTime],[actualVsCommittedDelivery].[H1].[status].&[Late]}"
+    ],
+    "kpiDimensions": [
+      {"name":"supplier","label":"Supplier","cubeDimension":"[supplier].[H1].[name]"}
+    ]
+  }
+}

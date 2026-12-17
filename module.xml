@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Export generator="Cache" version="25">
+  <Document name="northstar-sco.ZPM">
+    <Module>
+      <Name>northstar-sco</Name>
+      <Version>1.0.0</Version>
+      <Description>Northstar SCO components for the CrunchCo warehouse: next-expiring lot API (Task 2), pegging and late-inbound action queue in Embedded Python, and weather-driven humidity alerts through Data Integration (Task 3).</Description>
+      <Keywords>sco supply-chain warehouse expiry humidity</Keywords>
+      <Packaging>module</Packaging>
+      <SystemRequirements Version="&gt;=2026.1"/>
+      <Resource Name="HR.ExpiryAPI.CLS" Directory="expiry" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <Resource Name="HR.PeggingAPI.CLS" Directory="pegging" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <Resource Name="HR.Humidity.API.CLS" Directory="humidity/cls" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <Resource Name="HR.Humidity.Cube.CLS" Directory="humidity/cls" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <Resource Name="HR.Humidity.Cycle.CLS" Directory="humidity/cls" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <Resource Name="HR.Humidity.Install.CLS" Directory="humidity/cls" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <Resource Name="HR.Humidity.Integration.BP.WeatherProcess.CLS" Directory="humidity/cls" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <Resource Name="HR.Humidity.Integration.BS.WeatherService.CLS" Directory="humidity/cls" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <Resource Name="HR.Humidity.Integration.DTL.WeatherTransformation.CLS" Directory="humidity/cls" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <Resource Name="HR.Humidity.Integration.Message.WeatherRequest.CLS" Directory="humidity/cls" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <Resource Name="HR.Humidity.LotRisk.CLS" Directory="humidity/cls" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <Resource Name="HR.Humidity.Model.CLS" Directory="humidity/cls" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <Resource Name="HR.Humidity.Weather.CLS" Directory="humidity/cls" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <Resource Name="HR.Humidity.ZoneReading.CLS" Directory="humidity/cls" FilenameExtension="cls" FilenameTranslateAssociator="."/>
+      <WebApplication Url="/api/hr/expiry" NameSpace="{$namespace}" DispatchClass="HR.ExpiryAPI" AutheEnabled="32" Enabled="1"/>
+      <WebApplication Url="/api/hr/v1" NameSpace="{$namespace}" DispatchClass="HR.PeggingAPI" AutheEnabled="32" Enabled="1"/>
+      <WebApplication Url="/api/hr/humidity" NameSpace="{$namespace}" DispatchClass="HR.Humidity.API" AutheEnabled="32" Enabled="1"/>
+      <!-- Production items, the weather drop folder and the HRHumidityAlert KPI are set up by humidity/install.sh: Ens.Director cannot update a running production inside the IPM install transaction. -->
+      <Invoke Class="HR.Humidity.Install" Method="Cube" Phase="Activate" When="After" CheckStatus="true"/>
+    </Module>
+  </Document>
+</Export>

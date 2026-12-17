@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Export generator="Cache" version="25">
+  <Document name="holiday-rush-northstar.ZPM">
+    <Module>
+      <Name>holiday-rush-northstar</Name>
+      <Version>0.1.1-alpha.1</Version>
+      <Description>Northstar read-only SCO application companion, ingestion and analytics configuration. Explicit operator setup; no automatic operational writes.</Description>
+      <Keywords>sco supply-chain analytics warehouse</Keywords>
+      <Packaging>module</Packaging>
+      <SystemRequirements Version="&gt;=2026.1"/>
+      <FileCopy Name="payload/" Target="${mgrdir}holiday-rush-northstar/"/>
+      <AfterInstallMessage>Northstar files installed under the manager directory. Read INSTALL.md there; configure the approved SCO target explicitly. No dataset writes or services started by this module.</AfterInstallMessage>
+    </Module>
+  </Document>
+</Export>

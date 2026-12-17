@@ -1,0 +1,9 @@
+// Candidate measures, paste separately in Power BI Desktop after importing supplier-report.pq.
+// Table name: SupplierPerformance. Format Precise On-Time as percentage.
+On Time =
+IF(COUNTROWS(FILTER('SupplierPerformance', ISBLANK('SupplierPerformance'[onTime]) || ISBLANK('SupplierPerformance'[eligible]))) > 0, BLANK(), SUM('SupplierPerformance'[onTime]))
+
+Eligible Shipments =
+IF(COUNTROWS(FILTER('SupplierPerformance', ISBLANK('SupplierPerformance'[onTime]) || ISBLANK('SupplierPerformance'[eligible]))) > 0, BLANK(), SUM('SupplierPerformance'[eligible]))
+
+Precise On-Time = DIVIDE([On Time], [Eligible Shipments])

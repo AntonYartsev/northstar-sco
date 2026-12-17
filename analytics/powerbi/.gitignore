@@ -1,0 +1,6 @@
+**/.pbi/
+**/cache.abf
+**/localSettings.json
+**/editorSettings.json
+*.pbix
+*.pbit

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "tiles": [
+    {
+      "id": "supplier-performance",
+      "kind": "chart",
+      "title": "Supplier on-time delivery",
+      "layout": {
+        "w": 2,
+        "h": 1
+      },
+      "selection": {
+        "source": "kpi",
+        "kpi": "HRSupplierOnTime",
+        "expandDimension": "supplier",
+        "chartType": "bar"
+      }
+    },
+    {
+      "id": "inventory-aging",
+      "kind": "chart",
+      "title": "Inventory quantity by native 7-day aging bucket",
+      "layout": {
+        "w": 2,
+        "h": 1
+      },
+      "selection": {
+        "source": "cube",
+        "cube": "ProductInventoryCube",
+        "measures": [
+          "totalQuantity"
+        ],
+        "dimensions": [
+          {
+            "name": "expirationStatus",
+            "role": "category",
+            "level": "[expirationStatus].[H1].[status]"
+          }
+        ],
+        "chartType": "bar"
+      }
+    },
+    {
+      "id": "order-delivery",
+      "kind": "chart",
+      "title": "Sales orders by native committed-delivery status (24h tolerance)",
+      "layout": {
+        "w": 2,
+        "h": 1
+      },
+      "selection": {
+        "source": "cube",
+        "cube": "SalesOrderCube",
+        "measures": [
+          "%COUNT"
+        ],
+        "dimensions": [
+          {
+            "name": "latestDeliveryVsCommitted",
+            "role": "category",
+            "level": "[latestDeliveryVsCommitted].[H1].[status]"
+          }
+        ],
+        "chartType": "bar"
+      }
+    },
+    {
+      "id": "order-value",
+      "kind": "chart",
+      "title": "Sales order-line value by product (not recognized revenue)",
+      "layout": {
+        "w": 2,
+        "h": 1
+      },
+      "selection": {
+        "source": "cube",
+        "cube": "SalesOrderLineCube",
+        "measures": [
+          "lineValue"
+        ],
+        "dimensions": [
+          {
+            "name": "productCategory",
+            "role": "category",
+            "level": "[productCategory].[H1].[productName]"
+          }
+        ],
+        "chartType": "bar"
+      }
+    },
+    {
+      "id": "issues",
+      "kind": "chart",
+      "title": "Issues by status",
+      "layout": {
+        "w": 2,
+        "h": 1
+      },
+      "selection": {
+        "source": "cube",
+        "cube": "IssueCube",
+        "measures": [
+          "%COUNT"
+        ],
+        "dimensions": [
+          {
+            "name": "status",
+            "role": "category",
+            "level": "[status].[H1].[status]"
+          }
+        ],
+        "chartType": "bar"
+      }
+    }
+  ]
+}

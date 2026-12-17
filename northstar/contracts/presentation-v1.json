@@ -1,0 +1,32 @@
+{
+  "contract": "northstar-presentation-v1",
+  "authority": "presentation-only",
+  "description": "Small cross-view selection, filter and provenance state. Rich operational data remains in its authoritative source.",
+  "state": {
+    "selectedEntity": {
+      "uid": "string|null",
+      "type": "Location|string|null"
+    },
+    "relatedEntities": "string[] (qualified relation UIDs only; empty in this prototype)",
+    "filters": {
+      "query": "string",
+      "type": "all|warehouse|supplier|customer"
+    },
+    "coordinateSystem": "WGS 84 / EPSG:4326 working convention; source CRS not declared",
+    "source": {
+      "id": "crunchco-locations-csv",
+      "kind": "source-dataset",
+      "freshness": "source-snapshot",
+      "qualification": "not-imported"
+    },
+    "activeView": "command-center|supply-network|warehouse-intelligence|impact-explorer|analytics-workbench"
+  },
+  "event": {
+    "name": "northstar:presentation",
+    "detail": {
+      "event": "view-change|entity-selection|filter-change",
+      "state": "presentation state snapshot"
+    }
+  },
+  "boundary": "The bundled location projection is a source-data visualization. It is not an assertion that a corresponding SCO object was imported or qualified."
+}

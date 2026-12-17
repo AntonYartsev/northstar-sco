@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "https://github.com/isc-chlangle/sc-developer-contest-setup",
+  "revision": "90f15b90705043aab2cd79092db925acc3604a62",
+  "datasetTree": "0f37766b95147c574d43a0f91bc5c6df13979c29",
+  "license": "MIT, Copyright (c) 2026 InterSystems Corporation; source LICENSE applies, subject to any dataset-specific terms",
+  "retrieval": "git clone https://github.com/isc-chlangle/sc-developer-contest-setup.git; git checkout 90f15b90705043aab2cd79092db925acc3604a62",
+  "fileCount": 17,
+  "files": [
+    {
+      "path": "dataset/BOM.csv",
+      "sha256": "840d398e22e3787031881cc6ba788cf7108c64499f54f41ca6bff1e911a77c16",
+      "bytes": 1573,
+      "rows": 39,
+      "columns": [
+        "bomid",
+        "ProductId",
+        "ItemId",
+        "Parent Item Id",
+        "Quantity",
+        "Unit of Measure",
+        "Is Alternate",
+        "SubstituteFor"
+      ]
+    },
+    {
+      "path": "dataset/carriers.csv",
+      "sha256": "d695064972435872dfd46cdd3e29888eba22b99d1dc3c247952b970f65859d34",
+      "bytes": 101,
+      "rows": 3,
+      "columns": [
+        "ID",
+        "Name",
+        "Type",
+        "Status"
+      ]
+    },
+    {
+      "path": "dataset/customers.csv",
+      "sha256": "b81852662e326fd924b3231fe566041f185a6e4264d051e755691530128526f3",
+      "bytes": 579,
+      "rows": 10,
+      "columns": [
+        "ID",
+        "Name",
+        "Type",
+        "Status",
+        "PrimaryLocation"
+      ]
+    },
+    {
+      "path": "dataset/demandPlan.csv",
+      "sha256": "a2dba63922291d3984ebfdd737bc74f3830248ce4d3fb9bd367d3c8c4fcd95d3",
+      "bytes": 3487,
+      "rows": 38,
+      "columns": [
+        "ID",
+        "Product",
+        "Location",
+        "StartDate",
+        "PeriodLength",
+        "Quantity",
+        "QuantityUOM"
+      ]
+    },
+    {
+      "path": "dataset/inventoryThresholds.csv",
+      "sha256": "43ce0abefbb8a17e045eb98ae79722fa1f2767dc8fde9300d0399d1c90497047",
+      "bytes": 1303,
+      "rows": 24,
+      "columns": [
+        "id",
+        "LocationId",
+        "ProductId",
+        "UpperThreshold",
+        "LowerThreshold"
+      ]
+    },
+    {
+      "path": "dataset/locations.csv",
+      "sha256": "d11d1ab784af399a3680ebda2fd6a6583256a9888f6579a7f300c7bbad6e6b45",
+      "bytes": 1751,
+      "rows": 17,
+      "columns": [
+        "ID",
+        "Name",
+        "Type",
+        "Status",
+        "Street",
+        "City",
+        "State",
+        "Country",
+        "Zip",
+        "Coordinates"
+      ]
+    },
+    {
+      "path": "dataset/productInventory.csv",
+      "sha256": "18791bc28acfb60d9817953a66834a31b1417be0d794702c0a09ca5274315104",
+      "bytes": 10819,
+      "rows": 120,
+      "columns": [
+        "id",
+        "LocationId",
+        "ProductId",
+        "Quantity",
+        "UoM",
+        "ExpirationDate"
+      ]
+    },
+    {
+      "path": "dataset/products.csv",
+      "sha256": "f94d761d56e7a3d0efee4edc5bdb36565413592c5e1f941d370077978b98de52",
+      "bytes": 1603,
+      "rows": 24,
+      "columns": [
+        "ID",
+        "Name",
+        "Type",
+        "Brand",
+        "Category",
+        "Family",
+        "ImageUrl"
+      ]
+    },
+    {
+      "path": "dataset/purchaseOrderLines.csv",
+      "sha256": "7a3a2ff748127ff2f2e4744740a2c31e927806a5fd913aa55aa6a8753246de08",
+      "bytes": 342086,
+      "rows": 2974,
+      "columns": [
+        "ID",
+        "OrderId",
+        "lineNumber",
+        "ProductId",
+        "Quantity",
+        "UoM",
+        "Status",
+        "Value",
+        "Currency"
+      ]
+    },
+    {
+      "path": "dataset/purchaseOrders.csv",
+      "sha256": "86835e24850b17af4c3d89dbeb044234d479276cff82198ef716b465b89788a3",
+      "bytes": 167247,
+      "rows": 1510,
+      "columns": [
+        "ID",
+        "SupplierId",
+        "Status",
+        "PlacedDate",
+        "ShipTo",
+        "OrderValue",
+        "ValueCurrency",
+        "RequestShipDate",
+        "RequestedDeliveryDate"
+      ]
+    },
+    {
+      "path": "dataset/salesOrderLines.csv",
+      "sha256": "3f3366b587f2eb19a53517fe208662f3e0b62023d812f618ec6ce438ece23496",
+      "bytes": 809261,
+      "rows": 7161,
+      "columns": [
+        "ID",
+        "OrderId",
+        "lineNumber",
+        "ProductId",
+        "Quantity",
+        "UoM",
+        "Status",
+        "Value",
+        "Currency"
+      ]
+    },
+    {
+      "path": "dataset/salesOrders.csv",
+      "sha256": "c69f348703a51cf5eddb7a8397734d513f77bf786a12e9806473c65badaad0f1",
+      "bytes": 491883,
+      "rows": 3620,
+      "columns": [
+        "ID",
+        "CustomerId",
+        "Status",
+        "Type",
+        "PlacedDate",
+        "ShipTo",
+        "OrderValue",
+        "ValueCurrency",
+        "RequestShipDate",
+        "RequestedDeliveryDate",
+        "CommittedShipDate",
+        "CommittedDeliveryDate"
+      ]
+    },
+    {
+      "path": "dataset/salesShipmentLines.csv",
+      "sha256": "77244e2237fb9b971f25c6221fa4e8ae69796a2efd84e772ec76907fd8731c53",
+      "bytes": 1166085,
+      "rows": 6625,
+      "columns": [
+        "ID",
+        "ShipmentId",
+        "lineNumber",
+        "OrderLineId",
+        "OrderId",
+        "OrderLineNumber",
+        "ProductId",
+        "Quantity",
+        "UoM"
+      ]
+    },
+    {
+      "path": "dataset/salesShipments.csv",
+      "sha256": "36029ccddf1173d4a2b91f51c79fbbd0cdad23180e7912ed8c4f27e4f24dc705",
+      "bytes": 800352,
+      "rows": 4204,
+      "columns": [
+        "ID",
+        "CustomerId",
+        "Status",
+        "CarrierID",
+        "OriginId",
+        "DestinationId",
+        "ShipDate",
+        "ETA",
+        "DeliveryDate",
+        "RequestedDeliveryDate",
+        "CommittedDeliveryDate",
+        "TransportMode",
+        "LatestCoordinate"
+      ]
+    },
+    {
+      "path": "dataset/suppliers.csv",
+      "sha256": "dcda6dc4e0ec31760853ec4651e1a1b28d5cb7ed8fd6bd1bbfe87755a12d7db9",
+      "bytes": 392,
+      "rows": 6,
+      "columns": [
+        "ID",
+        "Name",
+        "Type",
+        "Status",
+        "PrimaryLocation"
+      ]
+    },
+    {
+      "path": "dataset/supplyShipmentLines.csv",
+      "sha256": "74df38c647adc75e397775025e56079981e613de021ce441bb2d8fe25ae28967",
+      "bytes": 495574,
+      "rows": 2786,
+      "columns": [
+        "ID",
+        "ShipmentId",
+        "lineNumber",
+        "OrderLineId",
+        "OrderId",
+        "OrderLineNumber",
+        "ProductId",
+        "Quantity",
+        "UoM"
+      ]
+    },
+    {
+      "path": "dataset/supplyShipments.csv",
+      "sha256": "e36b47be75ba9384c4f289753d9b31daa949ffcf823e5a4809be90283b7cdf88",
+      "bytes": 336372,
+      "rows": 1777,
+      "columns": [
+        "ID",
+        "SupplierId",
+        "Status",
+        "CarrierID",
+        "OriginId",
+        "DestinationId",
+        "ShipDate",
+        "ETA",
+        "DeliveryDate",
+        "RequestedDeliveryDate",
+        "CommittedDeliveryDate",
+        "TransportMode",
+        "LatestCoordinate"
+      ]
+    }
+  ]
+}

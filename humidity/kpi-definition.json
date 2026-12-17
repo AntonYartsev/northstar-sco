@@ -1,0 +1,26 @@
+{
+  "name": "HRHumidityAlert",
+  "label": "Warehouse humidity alert lots",
+  "description": "Inventory lots in warehouse zones whose synthetic indoor humidity breaches category limits (Holiday Rush Task 3).",
+  "type": "DeepSee",
+  "baseObject": "ProductInventory",
+  "status": "Active",
+  "issueKpi": true,
+  "defaultIssueSeverity": 2,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "HRHumidity",
+    "kpiMeasure": "%COUNT",
+    "valueType": "raw",
+    "kpiConditions": [
+      "[risk].[H1].[risk].&[alert]"
+    ],
+    "kpiDimensions": [
+      {
+        "name": "zone",
+        "label": "Zone",
+        "cubeDimension": "[zone].[H1].[zone]"
+      }
+    ]
+  }
+}

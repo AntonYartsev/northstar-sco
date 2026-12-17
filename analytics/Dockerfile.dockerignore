@@ -1,0 +1,12 @@
+# Allowlist: send only the adapter files to the build context.
+*
+!analytics/local_analytics.py
+!analytics/native_report.py
+!analytics/reports.py
+!analytics/operations.py
+!analytics/consumer.py
+!analytics/supplier_reference.py
+!ingestion/live.py
+!ingestion/portable.py
+!ingestion/contracts.json
+!northstar/site/

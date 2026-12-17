@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "supplier_chart",
+  "position": {
+    "x": 20,
+    "y": 240,
+    "z": 2,
+    "width": 610,
+    "height": 450,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SupplierPerformance"
+                    }
+                  },
+                  "Property": "supplierId"
+                }
+              },
+              "queryRef": "SupplierPerformance.supplierId",
+              "nativeQueryRef": "supplierId",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SupplierPerformance"
+                    }
+                  },
+                  "Property": "Precise On-Time"
+                }
+              },
+              "queryRef": "SupplierPerformance.Precise On-Time",
+              "nativeQueryRef": "Precise On-Time",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Supplier precise ratio'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

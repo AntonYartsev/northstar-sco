@@ -1,0 +1,115 @@
+{
+  "name": "NorthstarSupplierPerformance",
+  "compatibilityLevel": 1601,
+  "model": {
+    "tables": [
+      {
+        "measures": [
+          {
+            "name": "On Time",
+            "formatString": "0",
+            "expression": "IF(COUNTROWS(FILTER('SupplierPerformance', ISBLANK('SupplierPerformance'[onTime]) || ISBLANK('SupplierPerformance'[eligible]))) > 0, BLANK(), SUM('SupplierPerformance'[onTime]))"
+          },
+          {
+            "name": "Eligible Shipments",
+            "formatString": "0",
+            "expression": "IF(COUNTROWS(FILTER('SupplierPerformance', ISBLANK('SupplierPerformance'[onTime]) || ISBLANK('SupplierPerformance'[eligible]))) > 0, BLANK(), SUM('SupplierPerformance'[eligible]))"
+          },
+          {
+            "name": "Precise On-Time",
+            "formatString": "0.00%",
+            "expression": "DIVIDE([On Time], [Eligible Shipments])"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "SupplierPerformance",
+            "source": {
+              "expression": "// Import-mode supplier report. Configure the AnalyticsOrigin text parameter.\r\n// Credentials are configured in the approved connection, never in this query.\r\nlet\r\n    Source = Json.Document(Web.Contents(AnalyticsOrigin, [RelativePath=\"api/hr/v1/analytics/supplier-report\"])),\r\n    Checked = if Source[schema] = \"northstar.report.v1\" and Source[mode] = \"native\" and Source[reportType] = \"supplier-performance\"\r\n        then Source else error \"Unexpected supplier report contract\",\r\n    Rows = Table.FromRecords(Checked[rows]),\r\n    Typed = Table.TransformColumnTypes(Rows, {{\"supplierId\", type text}, {\"supplierName\", type text},\r\n        {\"onTime\", Int64.Type}, {\"eligible\", Int64.Type}, {\"nativeReportedPct\", type number},\r\n        {\"preciseRatioPct\", type number}, {\"rowSource\", type text}}, \"en-US\"),\r\n    WithId = Table.AddColumn(Typed, \"reportId\", each Checked[reportId], type text),\r\n    WithSource = Table.AddColumn(WithId, \"classification\", each Checked[classification], type text),\r\n    WithAsOf = Table.AddColumn(WithSource, \"asOf\", each Checked[asOf], type nullable text),\r\n    Result = Table.AddColumn(WithAsOf, \"generatedAt\", each Checked[generatedAt], type text)\r\nin\r\n    Result\r\n",
+              "type": "m"
+            },
+            "mode": "import"
+          }
+        ],
+        "name": "SupplierPerformance",
+        "columns": [
+          {
+            "sourceColumn": "supplierId",
+            "summarizeBy": "none",
+            "name": "supplierId",
+            "dataType": "string"
+          },
+          {
+            "sourceColumn": "supplierName",
+            "summarizeBy": "none",
+            "name": "supplierName",
+            "dataType": "string"
+          },
+          {
+            "sourceColumn": "onTime",
+            "summarizeBy": "none",
+            "name": "onTime",
+            "dataType": "int64"
+          },
+          {
+            "sourceColumn": "eligible",
+            "summarizeBy": "none",
+            "name": "eligible",
+            "dataType": "int64"
+          },
+          {
+            "sourceColumn": "nativeReportedPct",
+            "summarizeBy": "none",
+            "name": "nativeReportedPct",
+            "dataType": "double"
+          },
+          {
+            "sourceColumn": "preciseRatioPct",
+            "summarizeBy": "none",
+            "name": "preciseRatioPct",
+            "dataType": "double"
+          },
+          {
+            "sourceColumn": "rowSource",
+            "summarizeBy": "none",
+            "name": "rowSource",
+            "dataType": "string"
+          },
+          {
+            "sourceColumn": "reportId",
+            "summarizeBy": "none",
+            "name": "reportId",
+            "dataType": "string"
+          },
+          {
+            "sourceColumn": "classification",
+            "summarizeBy": "none",
+            "name": "classification",
+            "dataType": "string"
+          },
+          {
+            "sourceColumn": "asOf",
+            "summarizeBy": "none",
+            "name": "asOf",
+            "dataType": "string"
+          },
+          {
+            "sourceColumn": "generatedAt",
+            "summarizeBy": "none",
+            "name": "generatedAt",
+            "dataType": "string"
+          }
+        ]
+      }
+    ],
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "AnalyticsOrigin",
+        "kind": "m",
+        "expression": "\"http://127.0.0.1:8515\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ]
+  }
+}

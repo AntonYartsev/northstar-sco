@@ -1,0 +1,7 @@
+locationId,validAt,kind,issuedAt,temperatureC,relativeHumidityPct,dewPointC,source,scenario
+LOC-WARE-001,2026-12-11T16:00:00Z,observation,2026-12-11T18:00:00Z,3.8,55.5,-4.3,test-watch,recorded
+LOC-WARE-001,2026-12-11T17:00:00Z,observation,2026-12-11T18:00:00Z,4.0,55.2,-4.2,test-watch,recorded
+LOC-WARE-001,2026-12-11T18:00:00Z,observation,2026-12-11T18:00:00Z,4.0,55.2,-4.2,test-watch,recorded
+LOC-WARE-001,2026-12-12T06:00:00Z,forecast,2026-12-11T18:00:00Z,15.0,95.0,14.2,scenario-storm,storm
+LOC-WARE-001,2026-12-13T06:00:00Z,forecast,2026-12-11T18:00:00Z,6.0,60.0,-1.2,scenario-storm,storm
+LOC-WARE-001,2026-12-14T06:00:00Z,forecast,2026-12-11T18:00:00Z,4.0,55.2,-4.2,scenario-storm,storm

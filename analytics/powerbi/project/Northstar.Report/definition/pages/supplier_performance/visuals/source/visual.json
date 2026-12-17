@@ -1,0 +1,90 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "source",
+  "position": {
+    "x": 830,
+    "y": 20,
+    "z": 4,
+    "width": 430,
+    "height": 200,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SupplierPerformance"
+                    }
+                  },
+                  "Property": "classification"
+                }
+              },
+              "queryRef": "SupplierPerformance.classification",
+              "nativeQueryRef": "classification",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SupplierPerformance"
+                    }
+                  },
+                  "Property": "generatedAt"
+                }
+              },
+              "queryRef": "SupplierPerformance.generatedAt",
+              "nativeQueryRef": "generatedAt",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SupplierPerformance"
+                    }
+                  },
+                  "Property": "reportId"
+                }
+              },
+              "queryRef": "SupplierPerformance.reportId",
+              "nativeQueryRef": "reportId",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Report provenance'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

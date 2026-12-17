@@ -1,0 +1,4759 @@
+{
+  "schemaVersion": "1.0",
+  "source": "Authenticated GET /api/SC/scmodel/v1/objects/{objectName} from isolated SCO CE",
+  "observedAtUtc": "2026-12-07T10:03:59.1258020Z",
+  "instance": "isolated-e1",
+  "scoImage": "containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3",
+  "identityNote": "uid is a model property; primary-key enforcement and foreign-key constraints require separate runtime evidence",
+  "objectCount": 33,
+  "objects": [
+    {
+      "objectName": "BOM",
+      "className": "SC.Data.BOM",
+      "description": "The bill of materials BOM object is commonly used in manufacturing to specify the parts required to make or assemble a product.  The BOM of a product can have a hierarchy, such as a tree structure. The root of the tree is the final product, and child nodes are the parts or sub-assemblies required to make the final product. Each entry in the BOM  corresponds to a node in the tree and references both its parent and the overall final product.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "final product ID foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "itemId",
+          "description": "item part ID foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "parentItemId",
+          "description": "parent item ID foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "isAlternate",
+          "description": "alternate indicator",
+          "dataType": "Boolean",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "substituteFor",
+          "description": "item part ID this item substitutes for, if alternate foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "quantity",
+          "description": "quantity of this item required for one unit of the parent item product",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "unitOfMeasure",
+          "description": "unit of measure of quantity",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "effectiveStartDate",
+          "description": "effective start date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "effectiveEndDate",
+          "description": "effective end date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "productionRelevant",
+          "description": "indicator for inclusion in production process",
+          "dataType": "Boolean",
+          "required": false,
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "Carrier",
+      "className": "SC.Data.Carrier",
+      "description": "The carrier object contains business information about a carrier to be used for shipping. ",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "name",
+          "description": "name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "carrier type no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "trackingUrl",
+          "description": "tracking URL",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "primaryContact",
+          "description": "primary contact",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "primaryPhone",
+          "description": "primary phone",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "url",
+          "description": "company URL",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "512",
+          "isCustom": false
+        },
+        {
+          "name": "scac",
+          "description": "Standard Carrier Alpha Code",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "4",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "Customer",
+      "className": "SC.Data.Customer",
+      "description": "The customer object contains business information about a customer,  an entity who purchases products or service from the company.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "name",
+          "description": "official full name uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "dataSource",
+          "description": "original data source, e.g., CRM or ERP system",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "sourceId",
+          "description": "customer identifier in the source system external identifier, uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "primaryLocationId",
+          "description": "company primary location, e.g., headquarters or legal location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "shipToLocationId",
+          "description": "default shipment destination location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "type, e.g., VIP, strategic, or preferred no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "status, e.g., active, inactive, or black listed no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "primaryPhone",
+          "description": "primary phone",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "primaryContact",
+          "description": "primary contact",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "url",
+          "description": "company URL",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "512",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "DemandPlan",
+      "className": "SC.Data.DemandPlan",
+      "description": "The demand plan object contains a forecasted view of future customer demand  for products or services over a time period or planning cycle.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "locationId",
+          "description": "associated location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "associated product foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "planCycle",
+          "description": "planning cycle, e.g., monthly or quarterly no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "planType",
+          "description": "plan type no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "startDate",
+          "description": "plan cycle start date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "timeFrameDays",
+          "description": "plan time duration in days",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "validFromDate",
+          "description": "date time from which the plan data is valid",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "validToDate",
+          "description": "date time to which the plan is valid",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "quantity",
+          "description": "forecasted quantity for this plan cycle",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "quantityUom",
+          "description": "unit of measure of forecasted quantity",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "dataSource",
+          "description": "original data source, e.g., Kinaxis or O9",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "InventoryThreshold",
+      "className": "SC.Data.InventoryThreshold",
+      "description": "The inventory threshold object is used to save minimum, maximum, and target inventory threshold values  for a given product at a given location. ",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "siteLocationId",
+          "description": "associated location foreign key to Location ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "associated product foreign key to Product ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "expectedLeadTime",
+          "description": "expected lead time for this product at this location",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "daysOfSupplyUpperThreshold",
+          "description": "days of supply upper threshold",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "daysOfSupplyLowerThreshold",
+          "description": "days of supply lower threshold",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "targetDaysOfSupply",
+          "description": "target days of supply",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "quantityUpperThreshold",
+          "description": "quantity upper threshold",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "quantityLowerThreshold",
+          "description": "quantity lower threshold",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "quantityUom",
+          "description": "unit of measure of all quantity values",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "velocityCode",
+          "description": "velocity code",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "safetyStock",
+          "description": "safety stock level",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "minSafetyStock",
+          "description": "minimum safety stock level",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "Issue",
+      "className": "SC.Data.Issue",
+      "description": "The issue object is stores issues risks challenges in the supply chain. Issues can be generated  by the system such as through KPIs or business processes or be imported through API. ",
+      "attributes": [
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "description",
+          "description": "issue description",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "issueCategory",
+          "description": "issue category no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "64",
+          "isCustom": false
+        },
+        {
+          "name": "issueRegion",
+          "description": "issue impacted region",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "32",
+          "isCustom": false
+        },
+        {
+          "name": "triggerType",
+          "description": "issue trigger type KPI issue triggered by a KPI externalEvent triggered by external events, e.g., weather, etc. BPL trigger by some business process API trigger outside IRIS, sent in through API",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "50",
+          "isCustom": false
+        },
+        {
+          "name": "triggerObjectId",
+          "description": "triggering event UID",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "64",
+          "isCustom": false
+        },
+        {
+          "name": "impactedObjectType",
+          "description": "triggering event type",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "64",
+          "isCustom": false
+        },
+        {
+          "name": "impactedObjectId",
+          "description": "impacted object UID",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "64",
+          "isCustom": false
+        },
+        {
+          "name": "issueData",
+          "description": "more data related to the definition or background of the issue",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "512",
+          "isCustom": false
+        },
+        {
+          "name": "processName",
+          "description": "analytics process name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "64",
+          "isCustom": false
+        },
+        {
+          "name": "source",
+          "description": "issue source",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "64",
+          "isCustom": false
+        },
+        {
+          "name": "severity",
+          "description": "severity level the higher the value, the more severe ",
+          "dataType": "Integer",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "urgency",
+          "description": "urgency level the higher the value, the more urgent ",
+          "dataType": "Integer",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "issue status  open issue still open workflow task assigned in workflow, waiting for response from user closed issue closed. See resolution type for more details on why it is closed.",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "50",
+          "isCustom": false
+        },
+        {
+          "name": "closeTime",
+          "description": "time the issue closed",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "resolutionUser",
+          "description": "identifier of the user who acted on the issue",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "64",
+          "isCustom": false
+        },
+        {
+          "name": "resolutionType",
+          "description": "how the issue was resolved  manual user close the issue manually, may involve some manual action, or no action required bpl issue resolved through a BPL process nolongervalid for KPI related, this means the record no longer matches the KPI condition. Other examples         include external event triggered issue is closed due to the event is over or event changed         which no longer impact the records.",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "50",
+          "isCustom": false
+        },
+        {
+          "name": "resolutionNote",
+          "description": "resolution details",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "512",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "LeadtimeVariant",
+      "className": "SC.Data.LeadtimeVariant",
+      "description": "The lead time variant object stores variant values for lead times, such as PO delivery or production. These are values calculated from actual transaction data over the specified time  period in an external system and saved for planning or optimization purposes. ",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "associated product foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "facilityLocationId",
+          "description": "associated facility location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "timePeriod",
+          "description": "time period for which the lead time variant was calculated, e.g., March, Q4, Wednesdays, or 2027 no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "32",
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "lead time type, e.g., PO delivery lead time or production order lead time no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "64",
+          "isCustom": false
+        },
+        {
+          "name": "meanValue",
+          "description": "lead time mean value",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "9",
+          "isCustom": false
+        },
+        {
+          "name": "standardDeviation",
+          "description": "lead time standard deviation",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "9",
+          "isCustom": false
+        },
+        {
+          "name": "unitOfMeasure",
+          "description": "unit of measure of the mean value and standard deviation",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "Location",
+      "className": "SC.Data.Location",
+      "description": "The location object can be used to store any kind of addresses, such as those for supplier, customers, ship-to, ship-from, manufacturing plant, warehouses, etc.  It can also be used to save any geo location with coordinates without an address, such as  the current location of a shipment. Different types of locations should be associated with  a unique type value.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "name",
+          "description": "location display name uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "location type, e.g., plant, warehouse, hospital, or retail store no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "location status, e.g. active or inactive no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "street",
+          "description": "street address line 1",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "city",
+          "description": "city full name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "stateProvince",
+          "description": "state or province full name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "stateProvinceIso2",
+          "description": "state province ISO2 code",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "2",
+          "isCustom": false
+        },
+        {
+          "name": "country",
+          "description": "country full name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "countryIso2",
+          "description": "country ISO2 code",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "2",
+          "isCustom": false
+        },
+        {
+          "name": "countryIso3",
+          "description": "country ISO3 code",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "3",
+          "isCustom": false
+        },
+        {
+          "name": "countryPhoneCode",
+          "description": "country IDD phone code",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "5",
+          "isCustom": false
+        },
+        {
+          "name": "postalCode",
+          "description": "postal code",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "coordinates",
+          "description": "geocoordinate pair",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "latitude",
+          "description": "geocoordinate latitude",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "longitude",
+          "description": "geocoordinate longitude",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "gln",
+          "description": "GS1 GLN, Global Location Number issued by GS1, an electronic address",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "currencyIso3",
+          "description": "local currency ISO3 code",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "3",
+          "isCustom": false
+        },
+        {
+          "name": "region",
+          "description": "region",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "subregion",
+          "description": "subregion",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "street2",
+          "description": "street address line 2",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "neighborhood",
+          "description": "neighborhood name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "MfgOrder",
+      "className": "SC.Data.MfgOrder",
+      "description": "The manufacturing order object stores the details of ordered manufacturing,  or can also be used for work orders, service orders, assembly orders, etc..  A manufacturing order can be standalone, or be created to fulfill  a specific sales order line partially or in full . A manufacturing order is assigned to only one location.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "workDescription",
+          "description": "order description",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "512",
+          "isCustom": false
+        },
+        {
+          "name": "orderStatus",
+          "description": "order status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "orderEntryDate",
+          "description": "date time the manufacturing order was created in the source system",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "workLocationId",
+          "description": "manufacturing plant, warehouse, or facility where the work will be performed foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "salesOrderId",
+          "description": "associated sales order, if manufacturing order was created to fulfill a sales order line item foreign key to SalesOrder ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "salesOrderLineNumber",
+          "description": "associated sales order line number, if manufacturing order was created to fulfill a sales order line item",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "product to be produced foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "quantity",
+          "description": "quantity of product to be produced",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "unitOfMeasure",
+          "description": "unit of measure of quantity",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "plannedStartDate",
+          "description": "planned start date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "plannedEndDate",
+          "description": "planned completion date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "actualStartDate",
+          "description": "actual start date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "actualEndDate",
+          "description": "actual completion date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "notes",
+          "description": "notes added to this manufacturing order",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "512",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "Milestone",
+      "className": "SC.Data.Milestone",
+      "description": "The milestone object is used to track business milestones, which are commonly associated with transactional data, such as orders or shipments, to track their incremental completion, but can also be independent business objectives.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "name",
+          "description": "name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "milestoneNumber",
+          "description": "sequential milestone number within the associated object uniqueness not guaranteed ",
+          "dataType": "Integer",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "description",
+          "description": "milestone description",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "512",
+          "isCustom": false
+        },
+        {
+          "name": "associatedObjectType",
+          "description": "associated object type",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "associatedObjectId",
+          "description": "associated object UID",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "milestoneOwner",
+          "description": "milestone owner name or identifier",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "notes",
+          "description": "notes associated with the milestone",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "512",
+          "isCustom": false
+        },
+        {
+          "name": "plannedStartDate",
+          "description": "planned start date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "plannedEndDate",
+          "description": "planned completion date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "actualStartDate",
+          "description": "actual start date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "actualEndDate",
+          "description": "actual completion date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "milestoneLocationId",
+          "description": "primary location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "Product",
+      "className": "SC.Data.Product",
+      "description": "The product object stores information about finished goods, parts, raw materials, etc., to be used in orders, bills of material BOMs , inventory objects, etc.  Products can be classified by type, brand, category, class, or segments.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "dataSource",
+          "description": "original data source, e.g., MDM or ERP system",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "sourceProductId",
+          "description": "source system product ID external identifier, uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "productClass",
+          "description": "product class, a broad category that groups products with similar features or functions i.e. Within electronics, a class might include all audio equipment like speakers, headphones, and soundbars.",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "productCategory",
+          "description": "product category, a narrower segment within a class, often defined by specific characteristics or use cases i.e. In personal care, categories might include skincare, haircare, and oral care.",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "productBrand",
+          "description": "product brand, e.g., Apple",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "productFamily",
+          "description": "product family, a group of related products that share similar functions or are used together i.e. A family of home appliances might include refrigerators, washing machines, and microwaves.",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "productSegment",
+          "description": "product segment, divides products based on consumer demographics, psychographics, behavior, or needs i.e. In the automotive industry, segments might include luxury cars, economy cars, and SUVs.",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "productNumber",
+          "description": "product number, e.g., SKU or UPC",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "name",
+          "description": "name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "description",
+          "description": "description",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "512",
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "type, e.g., raw material, part, finished goods, or service no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "product status, e.g., active or inactive no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "gtin",
+          "description": "Global Trade Item Number GTIN issued by GS1, a unique and internationally recognized identifier",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "defaultUom",
+          "description": "default unit of measure of product",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "shelfLife",
+          "description": "shelf life",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "shelfLifeUom",
+          "description": "unit of measure of shelf life",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "agingThreshold",
+          "description": "aging threshold",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "agingThresholdUom",
+          "description": "unit of measure of aging threshold",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "defaultLeadTime",
+          "description": "default lead time for the product",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "leadTimeUom",
+          "description": "unit of measure of lead time",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "defaultGoodReceiptProcessingTime",
+          "description": "default good receipt processing time",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "goodReceiptProcessingTimeUom",
+          "description": "unit of measure of good receipt processing time",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "costControl",
+          "description": "cost control value",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "32",
+          "isCustom": false
+        },
+        {
+          "name": "standardCost",
+          "description": "standard product cost",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "movingAverageCost",
+          "description": "moving average product cost",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "costCurrency",
+          "description": "cost currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "ProductInventory",
+      "className": "SC.Data.ProductInventory",
+      "description": "The product inventory object stores the inventory quantity of a given batch or lot  of a product at a given location. Each record can be associated with a specific  lot number or expiration date. The total inventory of a given product at  a specific location will require summing all records for that product location combination.",
+      "attributes": [
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "siteLocationId",
+          "description": "associated site location foreign key to Location ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "associated product foreign key to Product ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "locationNumber",
+          "description": "location number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "lotNumber",
+          "description": "lot number associated with this inventory ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "quantity",
+          "description": "quantity",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "quantityUom",
+          "description": "unit of measure of quantity",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "storageDate",
+          "description": "date time the inventory was stored at the location",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "expirationDate",
+          "description": "inventory expiration date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "inventoryType",
+          "description": "inventory type no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "inventoryClass",
+          "description": "inventory class no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "inventoryValue",
+          "description": "inventory value",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "valueCurrency",
+          "description": "inventory value currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "quantityReserved",
+          "description": "quantity reserved",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "quantityReservedUom",
+          "description": "unit of measure of quantity reserved",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "ProductSupplier",
+      "className": "SC.Data.ProductSupplier",
+      "description": "The product supplier object to store the details of a supplier who can provide a specific product,  with associated details such as price and lead time.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "associated product foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "supplierId",
+          "description": "associated supplier foreign key to Supplier ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "supplierType",
+          "description": "supplier type, specifically related to this product no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "hasContract",
+          "description": "existing contract indicator",
+          "dataType": "Boolean",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "unitPrice",
+          "description": "unit price",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "currency",
+          "description": "price currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "unitOfMeasure",
+          "description": "unit of measure of price",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "supplierStatus",
+          "description": "supplier status, specific to this product no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "effectiveStartDate",
+          "description": "effective start date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "effectiveEndDate",
+          "description": "effective end date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "leadTime",
+          "description": "lead time",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "leadTimeUnit",
+          "description": "unit of measure of lead time",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "ProductionCapacity",
+      "className": "SC.Data.ProductionCapacity",
+      "description": "The production capacity object stores production capabilities for a given facility, such as a plant or warehouse, for a given product, with associated details such as bandwidth and lead time.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "facilityId",
+          "description": "associated facility foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "associated product foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "bandwidth",
+          "description": "bandwidth of the facility to produce the product, represented as units per time",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "bandwidthUom",
+          "description": "unit of measure of bandwidth",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "leadTime",
+          "description": "lead time for the product",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "leadTimeUom",
+          "description": "unit of measure of lead time",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "unitCost",
+          "description": "unit cost to produce the product",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "costCurrency",
+          "description": "cost currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "PurchaseOrder",
+      "className": "SC.Data.PurchaseOrder",
+      "description": "The purchase order object stores an order issued by a buyer to a supplier  to request the purchase of specific goods or services, and includes the  header information of the purchase order, while the purchase order line object is used to capture the details of the goods or services ordered.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "orderStatus",
+          "description": "order status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "requestedShipDate",
+          "description": "requested ship date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "supplierId",
+          "description": "supplier issued to foreign key to Supplier ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "requestedDeliveryDate",
+          "description": "requested delivery date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "committedShipDate",
+          "description": "committed ship date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "committedDeliveryDate",
+          "description": "committed delivery date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "order type no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "orderPlacedDate",
+          "description": "order placed date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "shipToLocationId",
+          "description": "ship-to location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "changeOrderDate",
+          "description": "change order date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "orderValue",
+          "description": "order value",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "orderCurrency",
+          "description": "order value currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "dataSource",
+          "description": "original data source, e.g., ERP or OMS system",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "sourceOrderId",
+          "description": "order ID in the source system external identifier, uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "PurchaseOrderLine",
+      "className": "SC.Data.PurchaseOrderLine",
+      "description": "The purchase order line object stores the quantity and details of one of the multiple  goods or services ordered in a given purchase order. In addition to the object s unique ID,  it can be identified within the order by a human-readable line number.",
+      "attributes": [
+        {
+          "name": "lineNumber",
+          "description": "line number within the order, e.g. 10 or 20 uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "quantity",
+          "description": "product quantity",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "unitOfMeasure",
+          "description": "unit of measure of quantity",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "purchaseOrderId",
+          "description": "",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "requestedShipDate",
+          "description": "requested ship date time for this line, if different than order requested ship date",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "requestedDeliveryDate",
+          "description": "requested delivery date time for this line, if different than order requested delivery date",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "order line status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "product ordered foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "order line type, e.g., product lines, warranty lines, or service lines no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "value",
+          "description": "order line value",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "valueCurrency",
+          "description": "value currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "shipToLocationId",
+          "description": "ship-to location, if different than order ship-to location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "RouteLeg",
+      "className": "SC.Data.RouteLeg",
+      "description": "The route leg represents one leg, or segment, of a route in a supply chain network,  such as a leg in a transportation route or a leg in a multi-stage manufacturing process.  The route leg object may store associated lead time and cost information.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "startLocationId",
+          "description": "start location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "endLocationId",
+          "description": "end location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "route leg type, e.g., transportation leg or manufacturing process leg no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "mode",
+          "description": "route leg mode no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "route leg status, e.g., active, future, or expired no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "route",
+          "description": "route to which this leg belongs",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "network",
+          "description": "network to which this route leg belongs",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "leadTime",
+          "description": "lead time associate with this leg ",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "leadTimeUom",
+          "description": "unit of measure of lead time",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "cost",
+          "description": "cost associate with this leg ",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "costCurrency",
+          "description": "cost currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "SCException",
+      "className": "SC.Data.SCException",
+      "description": "The supply chain exception object captures an exception situation in the supply chain with associated action taken.  Exceptions can be tied to different business entities, such as orders or inventories.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "description",
+          "description": "description",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "1024",
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "type",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "reason",
+          "description": "reason",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "1024",
+          "isCustom": false
+        },
+        {
+          "name": "category",
+          "description": "category",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "64",
+          "isCustom": false
+        },
+        {
+          "name": "action",
+          "description": "action taken",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "source",
+          "description": "source",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "actionDetails",
+          "description": "action details",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "1024",
+          "isCustom": false
+        },
+        {
+          "name": "associatedObjectType",
+          "description": "associated object type",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "associatedObjectId",
+          "description": "associated object UID",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "SLA",
+      "className": "SC.Data.SLA",
+      "description": "The service level agreement SLA object stores information related to processes or manufacturing.  For example, to produce a product, a series of processes will be required, such as assembly, testing, packing shipping, etc. Each of such processes may have a time duration or cycle time SLA associated. Each SLA object can be correspond to a specific product, a brand of product, or a family of products. ",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "type no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "associated product foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "productBrand",
+          "description": "associated products brand",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "productFamily",
+          "description": "associated products family",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "operation",
+          "description": "SLA operation, e.g., assembly or testing",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "cycleTime",
+          "description": "cycle time for the operation, the SLA value ",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "cycleTimeUnit",
+          "description": "time unit of cycle time, e.g., hours or days",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "upperBound",
+          "description": "SLA cycle time upper bound",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "lowerBound",
+          "description": "SLA cycle time lower bound",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "boundUnit",
+          "description": "time unit of upper and lower bound",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "SalesOrder",
+      "className": "SC.Data.SalesOrder",
+      "description": "The sales order object stores an order placed by a customer for products or services,  and includes the header information of the sales order, while the sales order line object is used to capture the details of the goods or services ordered.",
+      "attributes": [
+        {
+          "name": "orderStatus",
+          "description": "order status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "requestedShipDate",
+          "description": "requested ship date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "requestedDeliveryDate",
+          "description": "requested delivery date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "committedShipDate",
+          "description": "committed ship date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "customerId",
+          "description": "customer who placed the order foreign key to Customer ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "committedDeliveryDate",
+          "description": "committed delivery date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "orderPlacedDate",
+          "description": "order placed date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "changeOrderDate",
+          "description": "change order date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "customerPoNumber",
+          "description": "customer PO number external identifier, uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "orderValue",
+          "description": "order value",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "salesOrganization",
+          "description": "sales organization name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "orderCurrency",
+          "description": "order value currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "salesRegion",
+          "description": "sales region",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "dataSource",
+          "description": "original data source, e.g., ERP or OMS system",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "shipToLocationId",
+          "description": "ship-to location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "sourceOrderId",
+          "description": "order ID in the source system external identifier, uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "SalesOrderLine",
+      "className": "SC.Data.SalesOrderLine",
+      "description": "The sales order line object stores the quantity and details of one of the multiple  goods or services ordered in a given purchase order. In addition to the object s unique ID,  it can be identified within the order by a human-readable line number.",
+      "attributes": [
+        {
+          "name": "lineNumber",
+          "description": "line number within the order, e.g. 10 or 20 uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "quantity",
+          "description": "product quantity",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "unitOfMeasure",
+          "description": "unit of measure of quantity",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "requestedShipDate",
+          "description": "requested ship date time for this line, if different than order requested ship date",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "salesOrderId",
+          "description": "associated sales order foreign key to SalesOrder ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "requestedDeliveryDate",
+          "description": "requested delivery date time for this line, if different than order requested delivery date",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "order line status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "product ordered foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "order line type, e.g., product lines, warranty lines, or service lines no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "value",
+          "description": "order line value",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "valueCurrency",
+          "description": "value currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "shipToLocationId",
+          "description": "ship-to location, if different than order ship-to location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "SalesShipment",
+      "className": "SC.Data.SalesShipment",
+      "description": "The sales shipment object stores a shipment to a customer, typically related to  one or multiple sales orders, and includes the header information of the shipment,  while the sales shipment line object is used to capture the details of the goods or services shipped.",
+      "attributes": [
+        {
+          "name": "requestedTimeOfArrival",
+          "description": "requested date time of arrival",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "committedTimeOfArrival",
+          "description": "committed date time of arrival",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "actualShipDate",
+          "description": "actual ship date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "estimatedTimeOfArrival",
+          "description": "original estimated date time of arrival ETA ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "customerId",
+          "description": "customer, if not provided in SalesOrder foreign key to Customer ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "updatedEta",
+          "description": "latest updated estimated date time of arrival ETA ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "predictedTimeOfArrival",
+          "description": "predicted date time of arrival",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "actualTimeOfArrival",
+          "description": "actual date time of arrival",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "carrierId",
+          "description": "shipment carrier foreign key to Carrier ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "deliveredDateTime",
+          "description": "actual delivered date time, after shipment is delivered and received",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "shipmentCreatedDateTime",
+          "description": "shipment created date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "recipientName",
+          "description": "recipient name ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "originLocationId",
+          "description": "origin location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "purchaseOrder",
+          "description": "purchase order number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "orderCreatedSource",
+          "description": "order create source",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "cancelledDateTime",
+          "description": "cancelation date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "destinationLocationId",
+          "description": "destination location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "latestCoordinate",
+          "description": "latest coordinate",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "latestCoordinateTime",
+          "description": "latest coordinate date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "inTransitLocation",
+          "description": "in-transit location, typically a stop",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "parentShipmentId",
+          "description": "parent shipment, if applicable foreign key to SalesShipment ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "shipperAccountNumber",
+          "description": "shipper account number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "shipperName",
+          "description": "shipper name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "shippingCost",
+          "description": "shipping cost",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "shippingCostCurrency",
+          "description": "shipping cost currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "transportMode",
+          "description": "transport mode, e.g., air, ocean, rail, or truck no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "substatus",
+          "description": "substatus no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "type no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "weight",
+          "description": "weight",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "weightUom",
+          "description": "",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "32",
+          "isCustom": false
+        },
+        {
+          "name": "hoursDelayed",
+          "description": "hours delayed",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "trackStartDateTime",
+          "description": "date time when tracking starts",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "currentStatusCityName",
+          "description": "current status city name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "notifyCarrier",
+          "description": "carrier notified indiciator",
+          "dataType": "Integer",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "freightForwarder",
+          "description": "freight forwarder name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "carrierContainer",
+          "description": "carrier container number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "houseAirwayBill",
+          "description": "house airway bill",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "parcelTrackingNumber",
+          "description": "parcel tracking number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "billOfLadingNumber",
+          "description": "bill of lading number BOL ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "shipmentCategory",
+          "description": "shipment category",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "carrierBookingNumber",
+          "description": "carrier booking number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "masterAirWaybillNumber",
+          "description": "master airway bill number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "externalShipmentID",
+          "description": "shipment ID external identifier, uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "vehicleId",
+          "description": "truck number to be tracked",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "trailerId",
+          "description": "trailer number to be tracked",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "vehicleType",
+          "description": "type of the vehicle used for truck load",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "50",
+          "isCustom": false
+        },
+        {
+          "name": "emailCopiesOfUpdatesTo",
+          "description": "email addresses to which updates regarding the shipment should be sent comma-separated ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "notes",
+          "description": "notes added to this shipment",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "railContainerNumber",
+          "description": "rail container number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "trackingServiceProvider",
+          "description": "service provider name through which the tracking request should be created",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "50",
+          "isCustom": false
+        },
+        {
+          "name": "trackingStatus",
+          "description": "tracking request status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "10",
+          "isCustom": false
+        },
+        {
+          "name": "statusMessage",
+          "description": "message associated with the status update",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "mobileNumber",
+          "description": "mobile number of the shipment driver",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "SalesShipmentLine",
+      "className": "SC.Data.SalesShipmentLine",
+      "description": "The sales shipment line object stores the shipment details associated with a given sales shipment and sales order line. The object can prodive information about the goods and services shipped, if not provided in the associated sales order line.  In addition to the object s unique ID, it can be identified within the shipment  by a human-readable line number.",
+      "attributes": [
+        {
+          "name": "lineNumber",
+          "description": "line number within the shipment, e.g. 10 or 20 uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "quantityShipped",
+          "description": "product quantity shipped",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "salesOrderId",
+          "description": "associated sales order foreign key to SalesOrder ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "unitOfMeasure",
+          "description": "unit of measure of quantity",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "salesOrderLineNumber",
+          "description": "corresponding line number in the associated sales order",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "value",
+          "description": "shipment line value",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "salesOrderLineId",
+          "description": "corresponding sales order line foreign key to SalesOrderLine ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "valueCurrency",
+          "description": "value currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "product ordered, if not provided in SalesOrderLine foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "salesShipmentId",
+          "description": "associated sales shipment foreign key to SalesShipment ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "ServiceSLA",
+      "className": "SC.Data.ServiceSLA",
+      "description": "The service SLA object can be used to store any kind of information  for different cloud services in key-value pairs.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "serviceId",
+          "description": "associated cloud service UID",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "termName",
+          "description": "term name key ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "termValue",
+          "description": "term value value ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "termValueUOM",
+          "description": "unit of measure of the term",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "serviceObject",
+          "description": "name of the object to which serviceId belongs",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "SLA type no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "ShipmentMilestone",
+      "className": "SC.Data.ShipmentMilestone",
+      "description": "The shipment milestone object stores any kind of milestones regarding shipments, such as shipment arrived, shipment left destination, or in between stops.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "shipmentId",
+          "description": "associated shipment UID",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "shipmentType",
+          "description": "shipment type, e.g., SalesShipment or SupplyShipment",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "20",
+          "isCustom": false
+        },
+        {
+          "name": "stopId",
+          "description": "stop identifier provided in the request while creating order external identifier ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "milestone",
+          "description": "event message received from the tracking service provider, e.g., arrived or departed",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "estimatedTime",
+          "description": "estimated date time of the milestone in UTC",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "estimatedTimeLocal",
+          "description": "estimated data time of the milestone in local time",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "distanceToStop",
+          "description": "distance to the stop provided by the tracking service provider",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "distanceToStopUnit",
+          "description": "unit of measure of distance",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "10",
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTimeUTC",
+          "description": "date time in ISO8601 and in UTC",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTimeLocal",
+          "description": "date time that this event occurred in the local time zone",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "unLocode",
+          "description": "physical location of the port for ocean tracking",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "15",
+          "isCustom": false
+        },
+        {
+          "name": "stopType",
+          "description": "type of stop that is expected to occur next, e.g., pickup or dropoff no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "20",
+          "isCustom": false
+        },
+        {
+          "name": "statusCode",
+          "description": "numeric code that represents the current order status",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "20",
+          "isCustom": false
+        },
+        {
+          "name": "updatedBy",
+          "description": "method by which event was captured",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "ShipmentStop",
+      "className": "SC.Data.ShipmentStop",
+      "description": "The shipment stop object stores information regarding shipment stops, such as the origin, the destination, or in between stops. ",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "shipmentId",
+          "description": "associated shipment UID",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "shipmentType",
+          "description": "associated shipment type, e.g., SalesShipment, SupplyShipment no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "20",
+          "isCustom": false
+        },
+        {
+          "name": "name",
+          "description": "name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "stopType",
+          "description": "type, e.g., pickup or dropoff no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "20",
+          "isCustom": false
+        },
+        {
+          "name": "locationId",
+          "description": "stop location UID",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "earliestDateTime",
+          "description": "earliest date time for a shipment to arrive at a stop",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "latestDateTime",
+          "description": "latest date time for a shipment to arrive at a stop",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "geofence",
+          "description": "geofence by the stop",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "geofenceUnit",
+          "description": "unit of measure of geofence",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "20",
+          "isCustom": false
+        },
+        {
+          "name": "stopNumber",
+          "description": "number of the particular stop in a multi-stop shipment",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "notes",
+          "description": "notes assigned to a stop",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "ShipmentTracking",
+      "className": "SC.Data.ShipmentTracking",
+      "description": "The shipment tracking object stores shipment tracking information, such as ETA,  shipment status and messages from tracking service provider, or latest location.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "shipmentId",
+          "description": "associated shipment UID",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "shipmentType",
+          "description": "associated shipment type e.g. Sales, Supply, etc ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "20",
+          "isCustom": false
+        },
+        {
+          "name": "latestLocationId",
+          "description": "latest location UID",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "trackingServiceProvider",
+          "description": "tracking service provider name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "50",
+          "isCustom": false
+        },
+        {
+          "name": "trackingServiceOrderId",
+          "description": "order ID received from tracking service provider external identifier ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "trackingServiceRequestId",
+          "description": "request ID received from tracking service provider external identifier ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "trackingServiceStatus",
+          "description": "tracking request status, e.g., error, active, new, or closed no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "10",
+          "isCustom": false
+        },
+        {
+          "name": "trackingServiceLastUpdatedTimeUTC",
+          "description": "UTC date time when the shipment tracking was last updated",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "trackingServiceLastUpdatedTimeLocal",
+          "description": "local date time when the shipment tracking was last updated",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "trackingServiceShipmentStatus",
+          "description": "shipment status code provided by the tracking service provider",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "20",
+          "isCustom": false
+        },
+        {
+          "name": "trackingServiceShipmentMessage",
+          "description": "shipment status message provided by the tracking service provider",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "etaDateTimeUTC",
+          "description": "estimated date time of arrival in UTC",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "etaDateTimeLocalTime",
+          "description": "estimated date time of arrival in local time",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "unLocode",
+          "description": "physical location of the port for ocean tracking",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "15",
+          "isCustom": false
+        },
+        {
+          "name": "uncertainty",
+          "description": "approximate uncertainty radius, in miles",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "datasource",
+          "description": "original data source",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "locator",
+          "description": "data origin device identifier, e.g., TMS ID, truck number, trailer number, or mobile cell phone number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "ShippingCost",
+      "className": "SC.Data.ShippingCost",
+      "description": "The shipping cost object stores cost data for shipping by transportation model,  shipping type, carrier, or locations. ",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "originLocationId",
+          "description": "shipment origin location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "destinationLocationId",
+          "description": "shipment destination location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "product to be shipped foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "carrierId",
+          "description": "shipment carrier foreign key to Carrier ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "transportationMode",
+          "description": "mode of transportation, e.g., truck, ocean, or air",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "shippingType",
+          "description": "shipping types, e.g., expedited, FTL, or LTL no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "pricingType",
+          "description": "price type, e.g., promotion, contract price, or regular price no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "unitCost",
+          "description": "shipping cost for one unit of the product",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "unitOfMeasure",
+          "description": "unit of measure of product associated with cost",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "costCurrency",
+          "description": "cost currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "effectiveStartDate",
+          "description": "effective start date time of the price",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "effectiveEndDate",
+          "description": "effective end date time of the price",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "Supplier",
+      "className": "SC.Data.Supplier",
+      "description": "The supplier object contains business information about a supplier,  an entity from whom products or services can be acquried.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "name",
+          "description": "name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "dataSource",
+          "description": "original data source, e.g., MDM or ERP",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "sourceId",
+          "description": "supplier identifier in the source system external identifier, uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "primaryLocationId",
+          "description": "company primary location, e.g., headquarters or legal location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "primaryPhone",
+          "description": "primary phone number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "primaryContact",
+          "description": "primary contact information",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "url",
+          "description": "company URL",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "512",
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "type no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "SupplyPlan",
+      "className": "SC.Data.SupplyPlan",
+      "description": "The supply plan object contains a forecasted view of future incoming supply  of products or services over a time period or planning cycle.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "locationId",
+          "description": "associated location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "associated product foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "planCycle",
+          "description": "planning cycle, e.g., monthly or quarterly no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "planType",
+          "description": "plan type no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "startDate",
+          "description": "plan cycle start date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "timeFrameDays",
+          "description": "plan time duration in days",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "validFromDate",
+          "description": "date time from which the plan data is valid",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "validToDate",
+          "description": "date time to which the plan is valid",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "quantity",
+          "description": "forecasted quantity for this plan cycle",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "quantityUom",
+          "description": "unit of measure of forecasted quantity",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "dataSource",
+          "description": "original data source, e.g., Kinaxis or O9",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "SupplyShipment",
+      "className": "SC.Data.SupplyShipment",
+      "description": "The supply shipment object stores a shipment from a supplier, typically related to  one or multiple purchase orders, and includes the header information of the shipment,  while the supply shipment line object is used to capture the details of the goods or services ordered. This object can be used for shipment information shared by suppliers, such as ASN, and shipment updates from carriers.",
+      "attributes": [
+        {
+          "name": "requestedTimeOfArrival",
+          "description": "requested date time of arrival",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "committedTimeOfArrival",
+          "description": "committed date time of arrival",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "actualShipDate",
+          "description": "actual ship date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "estimatedTimeOfArrival",
+          "description": "original estimated date time of arrival ETA ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "supplierId",
+          "description": "supplier, if not provided in PurchaseOrder foreign key to Supplier ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "updatedEta",
+          "description": "latest updated estimated date time of arrival ETA ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "predictedTimeOfArrival",
+          "description": "predicted date time of arrival",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "actualTimeOfArrival",
+          "description": "actual date time of arrival",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "carrierId",
+          "description": "shipment carrier foreign key to Carrier ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "deliveredDateTime",
+          "description": "actual delivered date time, after shipment is delivered and received",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "shipmentCreatedDateTime",
+          "description": "shipment created date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "recipientName",
+          "description": "recipient name ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "originLocationId",
+          "description": "origin location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "purchaseOrder",
+          "description": "purchase order number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "orderCreatedSource",
+          "description": "order create source",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "cancelledDateTime",
+          "description": "cancelation date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "destinationLocationId",
+          "description": "destination location foreign key to Location ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "latestCoordinate",
+          "description": "latest coordinate",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "latestCoordinateTime",
+          "description": "latest coordinate date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "inTransitLocation",
+          "description": "in-transit location, typically a stop",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "parentShipmentId",
+          "description": "parent shipment, if applicable foreign key to SupplyShipment ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "shipperAccountNumber",
+          "description": "shipper account number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "shipperName",
+          "description": "shipper name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "shippingCost",
+          "description": "shipping cost",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "shippingCostCurrency",
+          "description": "shipping cost currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "transportMode",
+          "description": "transport mode, e.g., air, ocean, rail, or truck no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "status",
+          "description": "status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "substatus",
+          "description": "substatus no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "type",
+          "description": "type no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "weight",
+          "description": "weight",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "weightUom",
+          "description": "",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "32",
+          "isCustom": false
+        },
+        {
+          "name": "hoursDelayed",
+          "description": "hours delayed",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "trackStartDateTime",
+          "description": "date time when tracking starts",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "currentStatusCityName",
+          "description": "current status city name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "notifyCarrier",
+          "description": "carrier notified indiciator",
+          "dataType": "Integer",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "freightForwarder",
+          "description": "freight forwarder name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "carrierContainer",
+          "description": "carrier container number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "houseAirwayBill",
+          "description": "house airway bill",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "parcelTrackingNumber",
+          "description": "parcel tracking number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "billOfLadingNumber",
+          "description": "bill of lading number BOL ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "shipmentCategory",
+          "description": "shipment category",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "carrierBookingNumber",
+          "description": "carrier booking number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "masterAirWaybillNumber",
+          "description": "master airway bill number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "externalShipmentID",
+          "description": "shipment ID external identifier, uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "vehicleId",
+          "description": "truck number to be tracked",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "trailerId",
+          "description": "trailer number to be tracked",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "vehicleType",
+          "description": "type of the vehicle used for truck load",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "50",
+          "isCustom": false
+        },
+        {
+          "name": "emailCopiesOfUpdatesTo",
+          "description": "email addresses to which updates regarding the shipment should be sent comma-separated ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "notes",
+          "description": "notes added to this shipment",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "railContainerNumber",
+          "description": "rail container number",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "trackingServiceProvider",
+          "description": "service provider name through which the tracking request should be created",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "50",
+          "isCustom": false
+        },
+        {
+          "name": "trackingStatus",
+          "description": "tracking request status no predefined values ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "10",
+          "isCustom": false
+        },
+        {
+          "name": "statusMessage",
+          "description": "message associated with the status update",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "mobileNumber",
+          "description": "mobile number of the shipment driver",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "SupplyShipmentLine",
+      "className": "SC.Data.SupplyShipmentLine",
+      "description": "The supply shipment line object stores the shipment details associated with a given supply shipment and purchase order line. The object can provide information about the goods and services shipped, if not provided in the associated purchase order line.  In addition to the object s unique ID, it can be identified within the shipment  by a human-readable line number.",
+      "attributes": [
+        {
+          "name": "lineNumber",
+          "description": "line number within the shipment, e.g. 10 or 20 uniqueness not guaranteed ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "quantityShipped",
+          "description": "product quantity shipped",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "purchaseOrderId",
+          "description": "associated purchase order foreign key to PurchaseOrder ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "unitOfMeasure",
+          "description": "unit of measure of quantity",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "value",
+          "description": "shipment line value",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "purchaseOrderLineNumber",
+          "description": "corresponding line number in the associated purchase order",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "valueCurrency",
+          "description": "value currency",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "128",
+          "isCustom": false
+        },
+        {
+          "name": "purchaseOrderLineId",
+          "description": "corresponding purchase order line foreign key to PurchaseOrderLine ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "productId",
+          "description": "product ordered, if not provided in PurchaseOrderLine foreign key to Product ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "supplyShipmentId",
+          "description": "associated supply shipment foreign key to SupplyShipment ",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "256",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "objectName": "TrackingService",
+      "className": "SC.Data.TrackingService",
+      "description": "The tracking service object stores tracking service provider information like provider name,  configurable parameters and parameters based on the contract from tracking service provider.",
+      "attributes": [
+        {
+          "name": "uid",
+          "description": "unique ID primary key ",
+          "dataType": "String",
+          "required": true,
+          "maxLength": "256",
+          "isCustom": false
+        },
+        {
+          "name": "recordCreatedTime",
+          "description": "record created date time system-generated only  read-only, cannot be modified via object access or SQL UPDATE after insert exported to JSON but ignored on import so round-trips do not fail or tamper with it",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "lastUpdatedTime",
+          "description": "record last updated date time system-generated only ",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "serviceProviderId",
+          "description": "service provider ID given by the service provider",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "50",
+          "isCustom": false
+        },
+        {
+          "name": "stopSequencingRequired",
+          "description": "indicator to report alerts regarding stops in order of stops on tracking session",
+          "dataType": "Boolean",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "maximumAllowableDrivingHoursPerDay",
+          "description": "maximum driving hours for the driver per day",
+          "dataType": "Numeric",
+          "required": false,
+          "scale": "2",
+          "isCustom": false
+        },
+        {
+          "name": "trackingServiceProvider",
+          "description": "tracking service provider name",
+          "dataType": "String",
+          "required": false,
+          "maxLength": "50",
+          "isCustom": false
+        },
+        {
+          "name": "startDate",
+          "description": "service provider contract start date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        },
+        {
+          "name": "endDate",
+          "description": "service provider contract end date time",
+          "dataType": "DateTime",
+          "required": false,
+          "isCustom": false
+        }
+      ]
+    }
+  ]
+}
