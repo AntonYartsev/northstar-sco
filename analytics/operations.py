@@ -10,7 +10,7 @@ import re
 from urllib.parse import parse_qsl, quote, urlencode
 
 PREFIX = "/api/hr/v1/northstar/"
-OPERATIONS = frozenset(("expiry", "actions", "scenario", "humidity", "brief", "catalog"))
+OPERATIONS = frozenset(("expiry", "actions", "scenario", "humidity", "humidity-compare", "brief", "catalog"))
 
 class BadQuery(ValueError):
     pass
@@ -27,6 +27,20 @@ def target(path, query):
     if op == "humidity":
         if pairs: raise BadQuery("humidity reads current completed cycle only")
         return op, "/api/hr/humidity/zones", None, {}
+    if op == "humidity-compare":
+        allowed = {"baseline", "target"}
+        if len(args) != len(pairs) or set(args) - allowed:
+            raise BadQuery("unknown or duplicate query parameter")
+        base_ts = args.get("baseline", "2026-12-11T06:00:00Z")
+        tgt_ts = args.get("target", "2026-12-11T12:00:00Z")
+        for ts in (base_ts, tgt_ts):
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", ts):
+                raise BadQuery("invalid ISO UTC timestamp")
+            try:
+                dt.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise BadQuery("invalid ISO UTC timestamp") from exc
+        return op, "/api/hr/humidity/zones", None, {"baseline": base_ts, "target": tgt_ts}
     if op == "catalog":
         if pairs: raise BadQuery("catalog accepts no query parameters")
         return op, "/api/SC/scdata/v1/products", None, {}
@@ -88,7 +102,7 @@ def count(v):
     if type(v) is not int or v < 0: raise ValueError("invalid native count")
     return v
 
-def validate_humidity(body):
+def validate_humidity(body, allow_historical=False):
     if not isinstance(body, dict) or body.get("synthetic") is not True or body.get("locationId") != "LOC-WARE-001":
         raise ValueError("unexpected humidity provenance")
     text(body["generatorVersion"])
@@ -104,11 +118,12 @@ def validate_humidity(body):
         a,w,o = (count(z[k]) for k in ("lotsAlert","lotsWatch","lotsOk"))
         if count(z["lotsAtRisk"]) != a+w or z["status"] != ("alert" if a else "watch" if w else "ok"):
             raise ValueError("inconsistent humidity risk")
-        issue_ids = z["openIssueUids"]
-        if not isinstance(issue_ids,list) or len(issue_ids)>10000: raise ValueError("invalid issue IDs")
-        issues.extend(text(i) for i in issue_ids)
-        # The source has native recurring issue workarounds; never present a partial cycle as coherent.
-        if len(issue_ids) != a: raise ValueError("inconsistent issue count; cycle not coherent")
+        if "openIssueUids" in z or not allow_historical or body.get("current") is True:
+            issue_ids = z["openIssueUids"]
+            if not isinstance(issue_ids,list) or len(issue_ids)>10000: raise ValueError("invalid issue IDs")
+            issues.extend(text(i) for i in issue_ids)
+            # The source has native recurring issue workarounds; never present a partial cycle as coherent.
+            if len(issue_ids) != a: raise ValueError("inconsistent issue count; cycle not coherent")
         fc = z["forecast48h"]
         n = count(fc["readings"])
         if n:
@@ -316,12 +331,70 @@ def project_brief(args, request, supplier_report_fn=None):
     }
     return 200, {"schema": "northstar.operation.v1", "operation": "brief", "mode": "native", "source": "SCO", "data": data}
 
+def project_humidity_compare(args, request):
+    out = {}
+    for label in ("baseline", "target"):
+        ts = args[label]
+        st, raw = request("/api/hr/humidity/zones?" + urlencode({"asOf": ts}), allow_missing=True)
+        if st == 404:
+            return 404, {"status": "no-completed-cycle", "message": f"Humidity cycle {ts} has not been computed."}
+        if st != 200:
+            raise RuntimeError("native humidity cycle unavailable")
+        parsed = validate_humidity(json.loads(raw), allow_historical=True)
+        if parsed["asOf"] != ts:
+            raise ValueError("humidity asOf mismatch")
+        out[label] = parsed
+    base_zones = {z["zoneId"]: z for z in out["baseline"]["zones"]}
+    tgt_zones = {z["zoneId"]: z for z in out["target"]["zones"]}
+    deltas = []
+    for zid in ("Z-DOCK", "Z-BULK", "Z-PICK", "Z-PACK"):
+        bz, tz = base_zones[zid], tgt_zones[zid]
+        brh = bz.get("current", {}).get("rh")
+        trh = tz.get("current", {}).get("rh")
+        deltas.append({
+            "zoneId": zid,
+            "baselineStatus": bz["status"],
+            "targetStatus": tz["status"],
+            "baselineRH": brh,
+            "targetRH": trh,
+            "deltaRH": round(trh - brh, 1) if (brh is not None and trh is not None) else None,
+            "baselineLotsAtRisk": bz["lotsAtRisk"],
+            "targetLotsAtRisk": tz["lotsAtRisk"],
+            "deltaLotsAtRisk": tz["lotsAtRisk"] - bz["lotsAtRisk"],
+            "openIssueUids": tz.get("openIssueUids", []),
+        })
+    summary = {
+        "baselineLotsAtRisk": sum(d["baselineLotsAtRisk"] for d in deltas),
+        "targetLotsAtRisk": sum(d["targetLotsAtRisk"] for d in deltas),
+        "deltaLotsAtRisk": sum(d["deltaLotsAtRisk"] for d in deltas),
+        "baselineAlertZones": [d["zoneId"] for d in deltas if d["baselineStatus"] == "alert"],
+        "targetAlertZones": [d["zoneId"] for d in deltas if d["targetStatus"] == "alert"],
+        "targetOpenIssues": sum(len(d["openIssueUids"]) for d in deltas),
+    }
+    return 200, {
+        "schema": "northstar.operation.v1",
+        "operation": "humidity-compare",
+        "mode": "native",
+        "source": "SCO",
+        "data": {
+            "synthetic": True,
+            "locationId": out["target"]["locationId"],
+            "generatorVersion": out["target"]["generatorVersion"],
+            "baselineAsOf": out["baseline"]["asOf"],
+            "targetAsOf": out["target"]["asOf"],
+            "summary": summary,
+            "deltas": deltas,
+        },
+    }
+
 def project(path, query, request, product_lookup=None, supplier_report_fn=None):
     op, route, identity, args = target(path, query)
     if op == "catalog":
         return project_catalog(request)
     if op == "brief":
         return project_brief(args, request, supplier_report_fn=supplier_report_fn)
+    if op == "humidity-compare":
+        return project_humidity_compare(args, request)
     status, raw = request(route, allow_missing=True)
     if status == 404:
         # Only a matching typed domain response distinguishes an empty result from a missing route.

@@ -149,5 +149,53 @@ class Tests(unittest.TestCase):
         self.assertEqual(code2, 200)
         self.assertIsNone(body2["data"]["humidity"])
         self.assertEqual([p["category"] for p in body2["data"]["priorities"]], ["inbound", "supplier", "expiry"])
+    def test_humidity_compare_deltas_and_validation(self):
+        with self.assertRaises(BadQuery):
+            target(PREFIX+"humidity-compare", "baseline=2026-12-11")
+        with self.assertRaises(BadQuery):
+            target(PREFIX+"humidity-compare", "extra=1")
+        calm = {
+            "synthetic":True,"generatorVersion":"v1","locationId":"LOC-WARE-001","asOf":"2026-12-11T06:00:00Z","current":False,
+            "zones":[
+                {"zoneId":z,"status":"ok","lotsAlert":0,"lotsWatch":0,"lotsOk":24,"lotsAtRisk":0,
+                 "current":{"validAt":"2026-12-11T06:00:00Z","tempC":12,"dewPointC":2,"marginC":10,"rh":45.0},
+                 "forecast48h":{"readings":1,"maxRH":50.0,"minMarginC":8.0}}
+                for z in ("Z-DOCK","Z-BULK","Z-PICK","Z-PACK")
+            ],
+        }
+        storm = {
+            "synthetic":True,"generatorVersion":"v1","locationId":"LOC-WARE-001","asOf":"2026-12-11T12:00:00Z","current":True,
+            "zones":[
+                {"zoneId":"Z-DOCK","status":"alert","lotsAlert":24,"lotsWatch":0,"lotsOk":0,"lotsAtRisk":24,
+                 "openIssueUids":[f"ISS-D-{i}" for i in range(24)],
+                 "current":{"validAt":"2026-12-11T12:00:00Z","tempC":12,"dewPointC":11.8,"marginC":0.2,"rh":98.7},
+                 "forecast48h":{"readings":1,"maxRH":98.7,"minMarginC":0.2}},
+                {"zoneId":"Z-BULK","status":"alert","lotsAlert":14,"lotsWatch":0,"lotsOk":0,"lotsAtRisk":14,
+                 "openIssueUids":[f"ISS-B-{i}" for i in range(14)],
+                 "current":{"validAt":"2026-12-11T12:00:00Z","tempC":15,"dewPointC":14.0,"marginC":1.0,"rh":54.8},
+                 "forecast48h":{"readings":1,"maxRH":54.8,"minMarginC":1.0}},
+                {"zoneId":"Z-PICK","status":"ok","lotsAlert":0,"lotsWatch":0,"lotsOk":10,"lotsAtRisk":0,"openIssueUids":[],
+                 "current":{"validAt":"2026-12-11T12:00:00Z","tempC":18,"dewPointC":8.0,"marginC":10.0,"rh":46.0},
+                 "forecast48h":{"readings":1,"maxRH":46.0,"minMarginC":10.0}},
+                {"zoneId":"Z-PACK","status":"ok","lotsAlert":0,"lotsWatch":0,"lotsOk":10,"lotsAtRisk":0,"openIssueUids":[],
+                 "current":{"validAt":"2026-12-11T12:00:00Z","tempC":18,"dewPointC":8.0,"marginC":10.0,"rh":46.0},
+                 "forecast48h":{"readings":1,"maxRH":46.0,"minMarginC":10.0}},
+            ],
+        }
+        def req(route, allow_missing=False):
+            if "2026-12-11T06%3A00%3A00Z" in route: return 200, json.dumps(calm).encode()
+            if "2026-12-11T12%3A00%3A00Z" in route: return 200, json.dumps(storm).encode()
+            return 404, b'{"error":"no completed cycle"}'
+        code, body = project(PREFIX+"humidity-compare", "", req)
+        self.assertEqual(code, 200)
+        d = body["data"]
+        self.assertEqual(d["summary"]["baselineLotsAtRisk"], 0)
+        self.assertEqual(d["summary"]["targetLotsAtRisk"], 38)
+        self.assertEqual(d["summary"]["deltaLotsAtRisk"], 38)
+        self.assertEqual(d["summary"]["targetAlertZones"], ["Z-DOCK", "Z-BULK"])
+        self.assertEqual(d["summary"]["targetOpenIssues"], 38)
+        self.assertEqual(d["deltas"][0]["deltaRH"], 53.7)
+        code404, body404 = project(PREFIX+"humidity-compare", "baseline=2026-12-10T06:00:00Z", req)
+        self.assertEqual((code404, body404["status"]), (404, "no-completed-cycle"))
 
 if __name__=="__main__": unittest.main()

@@ -65,9 +65,59 @@
       if (impacts.length) table(output, ['Action UID', 'Order UID', 'Order line UID', 'Basket', 'Quantity', 'Need date'], impacts);
     } else if (op === 'scenario') {
       output.append(create('p', `Hypothetical supplier delay: +${data.shiftDays} days. Forecast exposure is not lost revenue or a firm-order failure.`));
-      const line = x => [x.supplierId, x.delta.missedWeekBaskets, x.delta.missedWeekValue, x.delta.shortBaskets, x.firmOrdersAtRisk];
-      table(output, ['Supplier UID', 'Missed-week baskets', 'Estimated USD exposure', 'Net horizon shortfall change', 'Firm orders at risk'], (data.suppliers || [data]).map(line));
-      if (data.weeks) table(output, ['Week start', 'Basket UID', 'Extra shortfall', 'Estimated USD exposure'], data.weeks.map(w => [w.weekStart, w.basketId, w.extraShort, w.extraValue]));
+      if (Array.isArray(data.suppliers) && data.suppliers.length) {
+        const top = data.suppliers[0];
+        const maxVal = Math.max(...data.suppliers.map(x => x.delta.missedWeekValue || 0), 1);
+        const strip = document.createElement('div');
+        strip.className = 'whatif-grid';
+        const cards = [
+          ['Most exposed supplier', supplierLabel(top.supplierId)],
+          ['Peak missed-week USD', formatMoney(top.delta.missedWeekValue, 'USD')],
+          ['Peak missed-week baskets', String(top.delta.missedWeekBaskets)],
+          ['Delay tested', `+${data.shiftDays} days`],
+        ];
+        for (const [lbl, val] of cards) {
+          const c = document.createElement('div'); c.className = 'whatif-card';
+          c.append(create('small', lbl), create('strong', val));
+          strip.append(c);
+        }
+        output.append(strip);
+        const line = x => {
+          const pct = Math.max(4, Math.round(100 * (x.delta.missedWeekValue || 0) / maxVal));
+          const barWrap = document.createElement('div'); barWrap.className = 'whatif-bar-cell';
+          const bar = document.createElement('span'); bar.className = 'whatif-bar'; bar.style.width = pct + '%';
+          barWrap.append(bar, create('span', formatMoney(x.delta.missedWeekValue, 'USD')));
+          const drill = create('button', `Inspect +${data.shiftDays}d →`);
+          drill.type = 'button'; drill.className = 'preset-chip';
+          drill.addEventListener('click', () => runPreset('scenario', {asOf: data.asOf.slice(0, 10), shiftDays: String(data.shiftDays), supplierId: x.supplierId}));
+          return [supplierLabel(x.supplierId), x.delta.missedWeekBaskets, barWrap, x.delta.shortBaskets, x.firmOrdersAtRisk, drill];
+        };
+        table(output, ['Supplier', 'Missed-week baskets', 'Estimated USD exposure', 'Net horizon shortfall Δ', 'Firm orders at risk', 'Breakdown'], data.suppliers.map(line));
+      } else {
+        const strip = document.createElement('div');
+        strip.className = 'whatif-grid';
+        const baseShort = data.base ? `${data.base.shortBaskets} (${formatMoney(data.base.shortValue, 'USD')})` : 'Unavailable';
+        const scenShort = data.scenario ? `${data.scenario.shortBaskets} (${formatMoney(data.scenario.shortValue, 'USD')})` : 'Unavailable';
+        const cards = [
+          ['Supplier', supplierLabel(data.supplierId)],
+          ['Before (baseline shortfall)', baseShort],
+          [`After (+${data.shiftDays}d delay)`, scenShort],
+          ['Missed-week exposure', `+${data.delta.missedWeekBaskets} baskets · ${formatMoney(data.delta.missedWeekValue, 'USD')}`],
+        ];
+        for (const [lbl, val] of cards) {
+          const c = document.createElement('div'); c.className = 'whatif-card';
+          c.append(create('small', lbl), create('strong', val));
+          strip.append(c);
+        }
+        output.append(strip);
+        const line = x => [supplierLabel(x.supplierId), x.delta.missedWeekBaskets, formatMoney(x.delta.missedWeekValue, 'USD'), x.delta.shortBaskets, x.firmOrdersAtRisk];
+        table(output, ['Supplier', 'Missed-week baskets', 'Estimated USD exposure', 'Net horizon shortfall Δ', 'Firm orders at risk'], [data].map(line));
+        if (data.weeks) {
+          table(output, ['Week start', 'Basket UID', 'Before (base)', `After (+${data.shiftDays}d)`, 'Extra shortfall', 'Estimated USD exposure'], data.weeks.map(w => [
+            w.weekStart, w.basketId, w.shortBase ?? '—', w.shortScenario ?? '—', `+${w.extraShort}`, formatMoney(w.extraValue, 'USD'),
+          ]));
+        }
+      }
     } else throw Error('Unknown operation');
   }
   for (const form of document.querySelectorAll('form[data-hr-operation]')) {
@@ -207,11 +257,88 @@
   }
 
   let worstSupplierFromBrief = null;
+  const supplierNames = new Map();
+
+  function supplierLabel(uid) {
+    const name = supplierNames.get(uid);
+    return name && name !== uid ? `${name} (${uid})` : (uid ?? 'Unavailable');
+  }
 
   async function hydrateBrief() {
     if (!window.NorthstarConnection?.operations) return;
     if (!document.getElementById('priority-queue-body') && !document.querySelector('[data-brief-metric]')) return;
-    const refreshBtn = document.getElementById('brief-refresh');
+    function renderHumidityCompare(output, data) {
+    const s = data.summary;
+    output.append(create('p', `Read-only SCO cycle diff · Calm (${data.baselineAsOf}) → Storm (${data.targetAsOf}) · ${data.locationId}`));
+    const strip = document.createElement('div');
+    strip.className = 'whatif-grid';
+    const cards = [
+      ['Lots at risk (Calm → Storm)', `${s.baselineLotsAtRisk} → ${s.targetLotsAtRisk} (${s.deltaLotsAtRisk >= 0 ? '+' : ''}${s.deltaLotsAtRisk})`],
+      ['Alert zones', `${s.baselineAlertZones.length} → ${s.targetAlertZones.length}${s.targetAlertZones.length ? ' (' + s.targetAlertZones.join(', ') + ')' : ''}`],
+      ['Open SCO issues (Storm)', String(s.targetOpenIssues)],
+    ];
+    for (const [lbl, val] of cards) {
+      const c = document.createElement('div'); c.className = 'whatif-card';
+      c.append(create('small', lbl), create('strong', val));
+      strip.append(c);
+    }
+    output.append(strip);
+    table(output,
+      ['Zone', 'Status (Calm → Storm)', 'RH % (Calm → Storm)', 'ΔRH (%)', 'Lots at risk (Calm → Storm)', 'Storm open issue UIDs'],
+      data.deltas.map(d => [
+        d.zoneId,
+        `${d.baselineStatus} → ${d.targetStatus}`,
+        `${d.baselineRH ?? '—'} → ${d.targetRH ?? '—'}`,
+        d.deltaRH == null ? '—' : `${d.deltaRH >= 0 ? '+' : ''}${d.deltaRH}`,
+        `${d.baselineLotsAtRisk} → ${d.targetLotsAtRisk} (${d.deltaLotsAtRisk >= 0 ? '+' : ''}${d.deltaLotsAtRisk})`,
+        issueDetails(d.openIssueUids),
+      ]),
+    );
+    for (const d of data.deltas) {
+      const bay = document.querySelector('.storage-bay[data-zone="' + d.zoneId + '"]');
+      if (bay) {
+        bay.dataset.humidityStatus = d.targetStatus;
+        bay.setAttribute('aria-label', `Synthetic zone ${d.zoneId}; ${d.targetStatus}; ${d.targetLotsAtRisk} lots at risk`);
+      }
+    }
+    const label = document.getElementById('humidity-source-label');
+    if (label) label.textContent = `SCO Calm → Storm diff · ${data.targetAsOf}`;
+  }
+
+  const compareBtn = document.getElementById('humidity-compare-btn');
+  if (compareBtn) {
+    if (!window.NorthstarConnection?.operations) {
+      compareBtn.disabled = true;
+    } else {
+      compareBtn.addEventListener('click', async () => {
+        const panel = compareBtn.closest('section');
+        const status = panel?.querySelector('[data-operation-status]');
+        const output = panel?.querySelector('[data-operation-output]');
+        if (!status || !output) return;
+        output.replaceChildren(); resetHumidity(); compareBtn.disabled = true;
+        status.textContent = 'Comparing Calm (06:00) vs Storm (12:00) cycles in SCO...';
+        try {
+          const res = await fetch(prefix + 'humidity-compare', {cache: 'no-store', signal: AbortSignal.timeout(35000)});
+          if (res.status === 404) {
+            status.textContent = 'One or both humidity cycles (06:00 / 12:00) have not been computed in SCO.';
+            return;
+          }
+          if (!res.ok) throw Error('Unavailable');
+          const body = await res.json();
+          if (body.schema !== 'northstar.operation.v1' || body.mode !== 'native' || body.operation !== 'humidity-compare') throw Error('Invalid response');
+          renderHumidityCompare(output, body.data);
+          status.textContent = 'Native SCO Calm vs Storm comparison · read-only.';
+        } catch (_) {
+          output.replaceChildren(); resetHumidity();
+          status.textContent = 'Native SCO humidity comparison unavailable; no fallback values.';
+        } finally {
+          compareBtn.disabled = false;
+        }
+      });
+    }
+  }
+
+  const refreshBtn = document.getElementById('brief-refresh');
     if (refreshBtn) { refreshBtn.hidden = false; refreshBtn.disabled = true; }
     try {
       const res = await fetch(prefix + 'brief', {cache: 'no-store', signal: AbortSignal.timeout(35000)});
@@ -262,6 +389,9 @@
       fillDatalist('hr-products-list', d.products);
       fillDatalist('hr-locations-list', d.locations);
       fillDatalist('hr-suppliers-list', d.suppliers);
+      for (const s of (Array.isArray(d.suppliers) ? d.suppliers : [])) {
+        if (s && s.uid && s.name) supplierNames.set(s.uid, s.name);
+      }
 
       const products = Array.isArray(d.products) ? d.products : [];
       const expiryPicks = products.filter(p => p.uid === 'PART004').concat(products.filter(p => p.uid !== 'PART004')).slice(0, 3);
@@ -289,6 +419,77 @@
       }
       renderPresets('scenario', scenarioPresets);
     } catch (_) { /* optional enhancement; forms remain usable manually */ }
+  }
+
+  function renderHumidityCompare(output, data) {
+    const s = data.summary;
+    output.append(create('p', `Read-only SCO cycle diff · Calm (${data.baselineAsOf}) → Storm (${data.targetAsOf}) · ${data.locationId}`));
+    const strip = document.createElement('div');
+    strip.className = 'whatif-grid';
+    const cards = [
+      ['Lots at risk (Calm → Storm)', `${s.baselineLotsAtRisk} → ${s.targetLotsAtRisk} (${s.deltaLotsAtRisk >= 0 ? '+' : ''}${s.deltaLotsAtRisk})`],
+      ['Alert zones', `${s.baselineAlertZones.length} → ${s.targetAlertZones.length}${s.targetAlertZones.length ? ' (' + s.targetAlertZones.join(', ') + ')' : ''}`],
+      ['Open SCO issues (Storm)', String(s.targetOpenIssues)],
+    ];
+    for (const [lbl, val] of cards) {
+      const c = document.createElement('div'); c.className = 'whatif-card';
+      c.append(create('small', lbl), create('strong', val));
+      strip.append(c);
+    }
+    output.append(strip);
+    table(output,
+      ['Zone', 'Status (Calm → Storm)', 'RH % (Calm → Storm)', 'ΔRH (%)', 'Lots at risk (Calm → Storm)', 'Storm open issue UIDs'],
+      data.deltas.map(d => [
+        d.zoneId,
+        `${d.baselineStatus} → ${d.targetStatus}`,
+        `${d.baselineRH ?? '—'} → ${d.targetRH ?? '—'}`,
+        d.deltaRH == null ? '—' : `${d.deltaRH >= 0 ? '+' : ''}${d.deltaRH}`,
+        `${d.baselineLotsAtRisk} → ${d.targetLotsAtRisk} (${d.deltaLotsAtRisk >= 0 ? '+' : ''}${d.deltaLotsAtRisk})`,
+        issueDetails(d.openIssueUids),
+      ]),
+    );
+    for (const d of data.deltas) {
+      const bay = document.querySelector('.storage-bay[data-zone="' + d.zoneId + '"]');
+      if (bay) {
+        bay.dataset.humidityStatus = d.targetStatus;
+        bay.setAttribute('aria-label', `Synthetic zone ${d.zoneId}; ${d.targetStatus}; ${d.targetLotsAtRisk} lots at risk`);
+      }
+    }
+    const label = document.getElementById('humidity-source-label');
+    if (label) label.textContent = `SCO Calm → Storm diff · ${data.targetAsOf}`;
+  }
+
+  const compareBtn = document.getElementById('humidity-compare-btn');
+  if (compareBtn) {
+    if (!window.NorthstarConnection?.operations) {
+      compareBtn.disabled = true;
+    } else {
+      compareBtn.addEventListener('click', async () => {
+        const panel = compareBtn.closest('section');
+        const status = panel?.querySelector('[data-operation-status]');
+        const output = panel?.querySelector('[data-operation-output]');
+        if (!status || !output) return;
+        output.replaceChildren(); resetHumidity(); compareBtn.disabled = true;
+        status.textContent = 'Comparing Calm (06:00) vs Storm (12:00) cycles in SCO...';
+        try {
+          const res = await fetch(prefix + 'humidity-compare', {cache: 'no-store', signal: AbortSignal.timeout(35000)});
+          if (res.status === 404) {
+            status.textContent = 'One or both humidity cycles (06:00 / 12:00) have not been computed in SCO.';
+            return;
+          }
+          if (!res.ok) throw Error('Unavailable');
+          const body = await res.json();
+          if (body.schema !== 'northstar.operation.v1' || body.mode !== 'native' || body.operation !== 'humidity-compare') throw Error('Invalid response');
+          renderHumidityCompare(output, body.data);
+          status.textContent = 'Native SCO Calm vs Storm comparison · read-only.';
+        } catch (_) {
+          output.replaceChildren(); resetHumidity();
+          status.textContent = 'Native SCO humidity comparison unavailable; no fallback values.';
+        } finally {
+          compareBtn.disabled = false;
+        }
+      });
+    }
   }
 
   const refreshBtn = document.getElementById('brief-refresh');
