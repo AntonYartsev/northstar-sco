@@ -84,5 +84,70 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):self.check("scenario","shiftDays=3",data)
         data["shiftDays"]=3;data["suppliers"][0]["delta"]={**DELTA,"missedWeekBaskets":-1}
         with self.assertRaises(ValueError):self.check("scenario","shiftDays=3",data)
+    def test_catalog_projection_and_validation(self):
+        with self.assertRaises(BadQuery):
+            target(PREFIX+"catalog","pageSize=10")
+        routes=[]
+        def request(route, allow_missing=False):
+            routes.append(route)
+            if "products" in route:
+                return 200, json.dumps([{"uid":"PART004","name":"Dark Chocolate"},{"uid":"BAD/UID","name":"Skip"},{"uid":"PART001","name":"Butter"}]).encode()
+            if "suppliers" in route:
+                return 200, json.dumps({"items":[{"uid":"SUP-0002","name":"Golden Oven"},{"uid":"SUP-0001","name":"Cocoa Ridge"}]}).encode()
+            return 200, json.dumps({"data":[{"uid":"LOC-WARE-001","name":"Main Warehouse"}]}).encode()
+        code, body = project(PREFIX+"catalog", "", request)
+        self.assertEqual(code, 200)
+        self.assertEqual(body["operation"], "catalog")
+        self.assertEqual([x["uid"] for x in body["data"]["products"]], ["PART001", "PART004"])
+        self.assertEqual([x["uid"] for x in body["data"]["suppliers"]], ["SUP-0001", "SUP-0002"])
+        self.assertEqual(body["data"]["locations"], [{"uid":"LOC-WARE-001","name":"Main Warehouse"}])
+        self.assertEqual(len(routes), 3)
+    def test_brief_projection_full_and_no_humidity_cycle(self):
+        with self.assertRaises(BadQuery):
+            target(PREFIX+"brief","shiftDays=3")
+        actions_doc={
+            "asOf":ASOF,"shiftDays":0,
+            "summary":{"lateLines":1,"impactedLines":1,"ordersAtRisk":3,"valueAtRisk":1250.5},
+            "actions":[{"id":"ACT-1","supplierId":"SUP-0002","partId":"PART004","purchaseOrderId":"PO-1","committedDate":"2026-12-10","expectedDate":"2026-12-13","currency":"USD","ordersAtRisk":3,"basketsAtRisk":10,"valueAtRisk":1250.5,"impacted":[{"salesOrderId":"SO-1","salesOrderLineId":"SOL-1"}]}],
+        }
+        humidity_doc={
+            "synthetic":True,"generatorVersion":"v1","locationId":"LOC-WARE-001","asOf":"2026-12-11T12:00:00Z",
+            "zones":[
+                {"zoneId":"Z-DOCK","status":"alert","lotsAlert":2,"lotsWatch":0,"lotsOk":0,"lotsAtRisk":2,"openIssueUids":["ISS-1","ISS-2"],"forecast48h":{"readings":1,"maxRH":95.0,"minMarginC":0.5}},
+                {"zoneId":"Z-BULK","status":"ok","lotsAlert":0,"lotsWatch":0,"lotsOk":5,"lotsAtRisk":0,"openIssueUids":[],"forecast48h":{"readings":0,"maxRH":None,"minMarginC":None}},
+                {"zoneId":"Z-PICK","status":"ok","lotsAlert":0,"lotsWatch":0,"lotsOk":5,"lotsAtRisk":0,"openIssueUids":[],"forecast48h":{"readings":0,"maxRH":None,"minMarginC":None}},
+                {"zoneId":"Z-PACK","status":"ok","lotsAlert":0,"lotsWatch":0,"lotsOk":5,"lotsAtRisk":0,"openIssueUids":[],"forecast48h":{"readings":0,"maxRH":None,"minMarginC":None}},
+            ],
+        }
+        sup_rep={"rows":[
+            {"supplierId":"SUP-0001","supplierName":"Cocoa Ridge","onTime":60,"eligible":100,"preciseRatioPct":60.0},
+            {"supplierId":"SUP-0002","supplierName":"Golden Oven","onTime":40,"eligible":100,"preciseRatioPct":40.0},
+        ]}
+        def request_full(route, allow_missing=False):
+            if route.startswith("/api/hr/v1/actions"):
+                return 200, json.dumps(actions_doc).encode()
+            if route == "/api/hr/humidity/zones":
+                return 200, json.dumps(humidity_doc).encode()
+            return 404, b"{}"
+        code, body = project(PREFIX+"brief", "", request_full, supplier_report_fn=lambda: sup_rep)
+        self.assertEqual(code, 200)
+        d = body["data"]
+        self.assertEqual(d["supplierOnTime"]["onTimePct"], 50.0)
+        self.assertEqual(d["supplierOnTime"]["worstSupplier"]["uid"], "SUP-0002")
+        self.assertEqual(d["humidity"]["alertZones"], ["Z-DOCK"])
+        self.assertEqual(d["humidity"]["openIssues"], 2)
+        self.assertEqual(d["inbound"]["lateLines"], 1)
+        self.assertEqual([p["category"] for p in d["priorities"]], ["humidity", "inbound", "supplier", "expiry"])
+
+        def request_no_cycle(route, allow_missing=False):
+            if route.startswith("/api/hr/v1/actions"):
+                return 200, json.dumps(actions_doc).encode()
+            if route == "/api/hr/humidity/zones":
+                return 404, json.dumps({"error":"no completed cycle; run POST /run first"}).encode()
+            return 404, b"{}"
+        code2, body2 = project(PREFIX+"brief", "", request_no_cycle, supplier_report_fn=lambda: sup_rep)
+        self.assertEqual(code2, 200)
+        self.assertIsNone(body2["data"]["humidity"])
+        self.assertEqual([p["category"] for p in body2["data"]["priorities"]], ["inbound", "supplier", "expiry"])
 
 if __name__=="__main__": unittest.main()

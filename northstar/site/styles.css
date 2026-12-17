@@ -71,3 +71,21 @@ footer{display:flex;align-items:center;gap:17px;margin-top:23px;padding:15px 0;b
 .humidity-issue-ids{max-height:12rem;overflow-y:auto;margin:7px 0 0;padding:5px 8px 5px 20px;border:1px solid var(--edge);border-radius:6px;background:var(--bg)}
 .humidity-issue-ids li{margin:3px 0;overflow-wrap:anywhere;word-break:break-word}
 .humidity-issue-ids code{white-space:normal;overflow-wrap:anywhere;font-size:10px}
+
+/* Live Command Center brief, priority queue, and quick presets */
+.connection.is-live i,.cockpit-status.is-live .live-pip{background:#34d399;box-shadow:0 0 12px #34d39988}
+.live-pill{color:#34d399!important;border-color:#34d39955!important;background:#34d39914!important}
+.priority-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.priority-list{display:grid;gap:8px;margin-top:10px}
+.priority-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--edge);border-radius:9px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s}
+.priority-card:hover,.priority-card:focus-visible{border-color:var(--accent);outline:none}
+.priority-card b{display:block;font-size:12px;line-height:1.35}
+.priority-card small{display:block;margin-top:2px;color:var(--muted);font-size:10px;line-height:1.35}
+.priority-arrow{color:var(--accent);font-size:14px}
+.priority-badge{padding:2px 6px;border-radius:5px;font-size:9px;font-weight:700;letter-spacing:.04em}
+.priority-badge.sev-high{background:#ff796e22;color:#ff796e;border:1px solid #ff796e55}
+.priority-badge.sev-medium{background:#f4b86022;color:#f4b860;border:1px solid #f4b86055}
+.priority-badge.sev-info{background:#62d9ef22;color:#62d9ef;border:1px solid #62d9ef55}
+.preset-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px;font-size:11px;color:var(--muted)}
+.preset-chip{padding:4px 9px;border:1px solid var(--edge);border-radius:999px;background:var(--surface);color:var(--text);font-size:11px;cursor:pointer}
+.preset-chip:hover,.preset-chip:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}

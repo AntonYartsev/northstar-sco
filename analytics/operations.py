@@ -10,7 +10,7 @@ import re
 from urllib.parse import parse_qsl, quote, urlencode
 
 PREFIX = "/api/hr/v1/northstar/"
-OPERATIONS = frozenset(("expiry", "actions", "scenario", "humidity"))
+OPERATIONS = frozenset(("expiry", "actions", "scenario", "humidity", "brief", "catalog"))
 
 class BadQuery(ValueError):
     pass
@@ -27,7 +27,13 @@ def target(path, query):
     if op == "humidity":
         if pairs: raise BadQuery("humidity reads current completed cycle only")
         return op, "/api/hr/humidity/zones", None, {}
-    allowed = {"asOf", "productId", "locationId"} if op == "expiry" else {"asOf", "shiftDays"} | ({"supplierId"} if op == "scenario" else set())
+    if op == "catalog":
+        if pairs: raise BadQuery("catalog accepts no query parameters")
+        return op, "/api/SC/scdata/v1/products", None, {}
+    if op == "brief":
+        allowed = {"asOf"}
+    else:
+        allowed = {"asOf", "productId", "locationId"} if op == "expiry" else {"asOf", "shiftDays"} | ({"supplierId"} if op == "scenario" else set())
     if len(args) != len(pairs) or set(args) - allowed:
         raise BadQuery("unknown or duplicate query parameter")
     date = args.get("asOf", "2026-12-11")
@@ -46,6 +52,9 @@ def target(path, query):
         if product is None:
             raise BadQuery("productId required")
         return op, "/api/hr/expiry/next-lot/" + quote(product, safe="") + "?" + urlencode(args), product, args
+    if op == "brief":
+        args["shiftDays"] = "0"
+        return op, "/api/hr/v1/actions?" + urlencode(args), None, args
     shift = args.get("shiftDays", "3" if op == "scenario" else "0")
     if not re.fullmatch(r"\d{1,2}", shift) or int(shift) > 30:
         raise BadQuery("shiftDays outside 0..30")
@@ -158,8 +167,161 @@ def validate(op, body, identity, args):
                 text(x["basketId"]); text(x["weekStart"]); number(x["extraShort"]); number(x["extraValue"])
     return body
 
-def project(path, query, request, product_lookup=None):
+def _extract_catalog_items(raw, limit):
+    parsed = json.loads(raw)
+    if isinstance(parsed, dict):
+        items = parsed.get("items") if isinstance(parsed.get("items"), list) else parsed.get("data")
+    else:
+        items = parsed
+    if not isinstance(items, list):
+        raise ValueError("invalid catalog payload")
+    seen = set()
+    out = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        uid = item.get("uid")
+        if not isinstance(uid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", uid) or uid in seen:
+            continue
+        seen.add(uid)
+        raw_name = item.get("name") or item.get("description") or uid
+        name = raw_name.strip()[:120] if isinstance(raw_name, str) and raw_name.strip() else uid
+        out.append({"uid": uid, "name": name})
+        if len(out) >= limit:
+            break
+    out.sort(key=lambda x: x["uid"])
+    return out
+
+def project_catalog(request):
+    entities = (("products", 200), ("suppliers", 100), ("locations", 100))
+    result = {}
+    ok_count = 0
+    for name, limit in entities:
+        status, raw = request(f"/api/SC/scdata/v1/{name}?pageSize={limit}", allow_missing=True)
+        if status == 200:
+            result[name] = _extract_catalog_items(raw, limit)
+            ok_count += 1
+        else:
+            result[name] = []
+    if ok_count == 0:
+        raise RuntimeError("native catalog unavailable")
+    return 200, {"schema": "northstar.operation.v1", "operation": "catalog", "mode": "native", "source": "SCO", "data": result}
+
+def project_brief(args, request, supplier_report_fn=None):
+    code, actions_resp = project(PREFIX + "actions", urlencode(args), request)
+    if code != 200:
+        raise RuntimeError("native actions unavailable")
+    actions_data = actions_resp["data"]
+    summary = actions_data["summary"]
+    actions_list = actions_data["actions"]
+    currencies = sorted({a["currency"] for a in actions_list if a.get("currency")})
+    inbound = {
+        "lateLines": summary["lateLines"],
+        "impactedLines": summary["impactedLines"],
+        "ordersAtRisk": summary["ordersAtRisk"],
+        "valueAtRisk": summary["valueAtRisk"],
+        "currency": currencies[0] if len(currencies) == 1 else (currencies[0] if currencies else "USD"),
+    }
+
+    h_code, h_resp = project(PREFIX + "humidity", "", request)
+    humidity_summary = None
+    if h_code == 200:
+        h_data = h_resp["data"]
+        zones = h_data["zones"]
+        alert_zones = [z["zoneId"] for z in zones if z["status"] == "alert"]
+        watch_zones = [z["zoneId"] for z in zones if z["status"] == "watch"]
+        lots_at_risk = sum(z["lotsAtRisk"] for z in zones)
+        open_issues = sum(len(z["openIssueUids"]) for z in zones)
+        humidity_summary = {
+            "asOf": h_data["asOf"],
+            "status": "alert" if alert_zones else ("watch" if watch_zones else "ok"),
+            "alertZones": alert_zones,
+            "watchZones": watch_zones,
+            "lotsAtRisk": lots_at_risk,
+            "openIssues": open_issues,
+            "synthetic": True,
+        }
+
+    supplier_summary = None
+    if supplier_report_fn is not None:
+        rep = supplier_report_fn()
+        s_rows = [r for r in rep.get("rows", []) if r.get("eligible")]
+        if s_rows:
+            on_time = sum(r["onTime"] for r in s_rows)
+            delivered = sum(r["eligible"] for r in s_rows)
+            worst = min(s_rows, key=lambda r: (r["preciseRatioPct"], r["supplierId"]))
+            supplier_summary = {
+                "onTimeCount": on_time,
+                "deliveredCount": delivered,
+                "onTimePct": round(100.0 * on_time / delivered, 2) if delivered else None,
+                "supplierCount": len(s_rows),
+                "worstSupplier": {
+                    "uid": worst["supplierId"],
+                    "name": worst["supplierName"],
+                    "onTime": worst["onTime"],
+                    "delivered": worst["eligible"],
+                    "onTimePct": round(worst["preciseRatioPct"], 2),
+                },
+            }
+
+    priorities = []
+    if humidity_summary and humidity_summary["alertZones"]:
+        priorities.append({
+            "severity": "high",
+            "category": "humidity",
+            "title": "Humidity alert in " + ", ".join(humidity_summary["alertZones"]),
+            "detail": f'{humidity_summary["lotsAtRisk"]} lots at risk · {humidity_summary["openIssues"]} open SCO issues',
+            "targetView": "warehouse-intelligence",
+            "operation": "humidity",
+        })
+    if inbound["lateLines"] > 0:
+        top_action = max(actions_list, key=lambda a: (a["valueAtRisk"], a["ordersAtRisk"], a["id"]))
+        priorities.append({
+            "severity": "high",
+            "category": "inbound",
+            "title": f'Late inbound: {inbound["lateLines"]} lines ({inbound["ordersAtRisk"]} orders at risk)',
+            "detail": f'Top exposure: {top_action["supplierId"]} · {top_action["partId"]} ({top_action["ordersAtRisk"]} orders, {top_action["valueAtRisk"]} {top_action["currency"]})',
+            "targetView": "impact-explorer",
+            "operation": "actions",
+            "preset": {"asOf": args["asOf"], "shiftDays": "0"},
+        })
+    if supplier_summary and supplier_summary.get("worstSupplier"):
+        ws = supplier_summary["worstSupplier"]
+        priorities.append({
+            "severity": "medium",
+            "category": "supplier",
+            "title": f'Lowest on-time supplier: {ws["name"]}',
+            "detail": f'{ws["onTimePct"]}% on-time ({ws["onTime"]}/{ws["delivered"]} delivered lines)',
+            "targetView": "analytics-workbench",
+            "operation": "supplier-report",
+            "supplierId": ws["uid"],
+        })
+    top_part = actions_list[0]["partId"] if actions_list else "PART004"
+    priorities.append({
+        "severity": "info",
+        "category": "expiry",
+        "title": f"Verify FEFO eligible lot for {top_part}",
+        "detail": f"Check next lot clearing the 21-day cutoff from {args['asOf']}",
+        "targetView": "warehouse-intelligence",
+        "operation": "expiry",
+        "preset": {"productId": top_part, "asOf": args["asOf"], "locationId": "LOC-WARE-001"},
+    })
+
+    data = {
+        "asOf": actions_data["asOf"],
+        "supplierOnTime": supplier_summary,
+        "humidity": humidity_summary,
+        "inbound": inbound,
+        "priorities": priorities,
+    }
+    return 200, {"schema": "northstar.operation.v1", "operation": "brief", "mode": "native", "source": "SCO", "data": data}
+
+def project(path, query, request, product_lookup=None, supplier_report_fn=None):
     op, route, identity, args = target(path, query)
+    if op == "catalog":
+        return project_catalog(request)
+    if op == "brief":
+        return project_brief(args, request, supplier_report_fn=supplier_report_fn)
     status, raw = request(route, allow_missing=True)
     if status == 404:
         # Only a matching typed domain response distinguishes an empty result from a missing route.
@@ -178,15 +340,21 @@ def project(path, query, request, product_lookup=None):
         body["productName"] = product_lookup(identity)
     return 200, {"schema": "northstar.operation.v1", "operation": op, "mode": "native", "source": "SCO", "data": body}
 
-# Cache only the verified version, never a report. Bound freshness and invalidate on failed reads.
+# Cache only the verified version and read-only catalog, never operational metrics.
 _version_lock = threading.Lock()
 _version_key = None
 _version_until = 0.0
+_catalog_lock = threading.Lock()
+_catalog_key = None
+_catalog_until = 0.0
+_catalog_value = None
 
 def read_operation(path, query):
-    global _version_key, _version_until
-    target(path, query)
+    global _version_key, _version_until, _catalog_key, _catalog_until, _catalog_value
+    op, _, _, _ = target(path, query)
     from native_report import NativeAdapter
+    from consumer import supplier_projection
+    from reports import supplier_report
     keys = ("HR_SCO_ORIGIN", "HR_SCO_USER", "HR_SCO_PASSWORD")
     if not all(os.environ.get(k) for k in keys):
         raise RuntimeError("SCO connection unavailable")
@@ -203,6 +371,8 @@ def read_operation(path, query):
                 if product["uid"] == uid: return text(product["name"])
         except (ValueError, RuntimeError, OSError, KeyError, TypeError): pass
         return None
+    def supplier_report_fn():
+        return supplier_report(supplier_projection(adapter.request), "native")
     try:
         with _version_lock:
             if key != _version_key or time.monotonic() >= _version_until:
@@ -210,8 +380,19 @@ def read_operation(path, query):
                 if status != 200 or raw.decode().strip() != "1.7.3":
                     raise RuntimeError("unexpected SCO version")
                 _version_key, _version_until = key, time.monotonic()+300
-        return project(path, query, request, product_lookup)
+        if op == "catalog":
+            with _catalog_lock:
+                if key == _catalog_key and time.monotonic() < _catalog_until and _catalog_value is not None:
+                    return _catalog_value
+            res = project(path, query, request, product_lookup)
+            with _catalog_lock:
+                _catalog_key, _catalog_until, _catalog_value = key, time.monotonic()+300, res
+            return res
+        return project(path, query, request, product_lookup, supplier_report_fn=supplier_report_fn)
     except Exception:
         with _version_lock:
             _version_key, _version_until = None, 0.0
+        if op == "catalog":
+            with _catalog_lock:
+                _catalog_key, _catalog_until, _catalog_value = None, 0.0, None
         raise
