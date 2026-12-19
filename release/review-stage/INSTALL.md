@@ -1,6 +1,6 @@
-# Northstar/E1 integration source-stage and operator guide
+# Northstar installation and checks
 
-This package is a review-source candidate, not an installed or published IPM release. Keep the accepted frozen PR19 artifact independent. Work from an approved repository checkout with matching SCO model, source data and authorization. Do not deploy publicly or reimport accepted data simply to run this guide.
+To install and run Northstar, go to [Full install from a clean clone](#full-install-from-a-clean-clone). The offline checks below need no SCO instance and write nothing to SCO. Run this guide on a private test instance.
 
 ## Offline qualification, no SCO writes
 

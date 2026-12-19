@@ -12,24 +12,28 @@ def build(repo, out, revision=REV):
     actual = subprocess.check_output(["git","-C",str(repo),"rev-parse","--verify",revision+"^{commit}"],text=True).strip()
     if revision != "HEAD" and actual != revision:
         raise ValueError("source revision mismatch")
-    blob = subprocess.check_output(["git","-C",str(repo),"archive","--format=zip",actual,"--",*PATHS])
+    # The public northstar-sco repository is a subset of the team repository: archive only allowlisted paths present at this revision.
+    tracked = subprocess.check_output(["git","-C",str(repo),"ls-tree","-r","--name-only",actual],text=True).splitlines()
+    paths = [a for a in PATHS if any(t==a or t.startswith(a+"/") for t in tracked)]
+    omitted = [a for a in PATHS if a not in paths]
+    blob = subprocess.check_output(["git","-C",str(repo),"archive","--format=zip",actual,"--",*paths])
     files = {}
     with zipfile.ZipFile(io.BytesIO(blob)) as z:
         for entry in z.infolist():
             if entry.is_dir():
                 continue
             p = pathlib.PurePosixPath(entry.filename)
-            if p.is_absolute() or ".." in p.parts or not any(str(p)==a or str(p).startswith(a+"/") for a in PATHS):
+            if p.is_absolute() or ".." in p.parts or not any(str(p)==a or str(p).startswith(a+"/") for a in paths):
                 raise ValueError("unexpected archive path: "+str(p))
             if (entry.external_attr >> 16) & 0o170000 == 0o120000:
                 raise ValueError("symlink in source archive")
             files["payload/"+str(p)] = z.read(entry)
-    for a in PATHS:
+    for a in paths:
         if not any(p=="payload/"+a or p.startswith("payload/"+a+"/") for p in files):
             raise ValueError("missing source path: "+a)
     files["module.xml"]=(ROOT/"module.xml").read_bytes()
     files["payload/INSTALL.md"]=(ROOT/"INSTALL.md").read_bytes()
-    manifest={"source_commit":actual,"files":{p:{"bytes":len(v),"sha256":hashlib.sha256(v).hexdigest()} for p,v in sorted(files.items())}}
+    manifest={"source_commit":actual,"omitted_paths":omitted,"files":{p:{"bytes":len(v),"sha256":hashlib.sha256(v).hexdigest()} for p,v in sorted(files.items())}}
     files["payload/PACKAGE-MANIFEST.json"]=(json.dumps(manifest,sort_keys=True,indent=2)+"\n").encode()
     stage=out/"stage"
     stage.mkdir(parents=True)
