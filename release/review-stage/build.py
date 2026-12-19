@@ -3,6 +3,8 @@ import argparse, gzip, hashlib, io, json, pathlib, re, subprocess, tarfile, zipf
 ROOT = pathlib.Path(__file__).resolve().parent
 REV = "HEAD"  # Default to the current committed source; use --revision for a reviewed exact SHA.
 PATHS = ["analytics/consumer.py","analytics/supplier_reference.py","analytics/streamlit_app.py","analytics/supplier-kpi.json","analytics/requirements-streamlit-windows-py314.txt","analytics/qualification/supplier-probe-result.json","analytics/test_consumer.py","analytics/test_supplier_reference.py","ingestion/README.md","ingestion/E1-QUICKSTART.md","ingestion/contracts.json","ingestion/live.py","ingestion/portable.py","ingestion/test_live.py","ingestion/test_portable.py","ingestion/test_transport.py","research/sco-capability-census/dataset-manifest.json","research/sco-capability-census/E1_04_MODEL_CONTRACTS.json","northstar/site","northstar/contracts","evolution","analytics/check_canonical.py","analytics/local_analytics.py","analytics/native_report.py","analytics/operations.py","analytics/reports.py","analytics/test_bi_transport.py","analytics/test_check_canonical.py","analytics/test_local_analytics.py","analytics/test_operations.py","analytics/test_reports.py","analytics/test_streamlit_session.py","analytics/powerbi","analytics/tableau","analytics/warehouse-dashboard","analytics/qualification/check_operations_browser.py","analytics/qualification/check_streamlit_apptest.py","northstar/tests/check_supplier_selection.mjs"]
+# Allowlisted paths that the public northstar-sco subset intentionally leaves out. Any other missing path fails the build.
+PUBLIC_OMISSIONS = {"analytics/streamlit_app.py","analytics/requirements-streamlit-windows-py314.txt","analytics/qualification/supplier-probe-result.json","evolution","analytics/test_streamlit_session.py","analytics/tableau","analytics/qualification/check_operations_browser.py","analytics/qualification/check_streamlit_apptest.py","northstar/tests/check_supplier_selection.mjs"}
 def build(repo, out, revision=REV):
     out = pathlib.Path(out).resolve()
     if out.exists():
@@ -16,6 +18,9 @@ def build(repo, out, revision=REV):
     tracked = subprocess.check_output(["git","-C",str(repo),"ls-tree","-r","--name-only",actual],text=True).splitlines()
     paths = [a for a in PATHS if any(t==a or t.startswith(a+"/") for t in tracked)]
     omitted = [a for a in PATHS if a not in paths]
+    missing = [a for a in omitted if a not in PUBLIC_OMISSIONS]
+    if missing:
+        raise FileNotFoundError("required allowlisted paths missing: "+", ".join(missing))
     blob = subprocess.check_output(["git","-C",str(repo),"archive","--format=zip",actual,"--",*paths])
     files = {}
     with zipfile.ZipFile(io.BytesIO(blob)) as z:
