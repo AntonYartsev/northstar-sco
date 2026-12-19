@@ -144,6 +144,10 @@ function metricCard() {
   assert.equal(metrics['revenue'].querySelector('small').textContent, 'Unavailable · SCO disconnected');
   assert.equal(conn.classList.has('is-live'), false);
   assert.equal(conn.querySelector('span').textContent, 'SCO not connected');
+  assert.equal(pqPill.textContent, 'Unavailable');
+  assert.equal(pqPill.classList.has('live-pill'), false);
+  assert.equal(pqBody.children.length, 1);
+  assert.equal(pqBody.children[0].textContent, 'Priority queue unavailable · SCO disconnected');
 
   console.log('PASS brief-and-catalog: live metrics, priority queue, datalists, presets hydrated; failed refresh shows disconnected');
 })();

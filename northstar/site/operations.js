@@ -281,6 +281,14 @@
       if (small) small.textContent = 'SCO disconnected · Freshness unknown';
     }
     for (const name of ['on-time', 'humidity', 'revenue', 'late']) setMetric(name, '—', 'Unavailable · SCO disconnected');
+    const pill = document.getElementById('priority-queue-pill');
+    if (pill) {
+      pill.textContent = 'Unavailable';
+      pill.classList.remove('live-pill');
+      pill.classList.add('unavailable-pill');
+    }
+    const container = document.getElementById('priority-queue-body');
+    if (container) container.replaceChildren(create('p', 'Priority queue unavailable · SCO disconnected'));
   }
 
   async function hydrateBrief() {
