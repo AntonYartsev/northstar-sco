@@ -3,7 +3,7 @@
   <Document name="northstar-sco.ZPM">
     <Module>
       <Name>northstar-sco</Name>
-      <Version>1.0.0</Version>
+      <Version>1.0.1</Version>
       <Description>Northstar SCO components for the CrunchCo warehouse: next-expiring lot API (Task 2), pegging and late-inbound action queue in Embedded Python, and weather-driven humidity alerts through Data Integration (Task 3).</Description>
       <Keywords>sco supply-chain warehouse expiry humidity</Keywords>
       <Packaging>module</Packaging>

@@ -96,7 +96,7 @@ Use a local review instance with Git, Docker with Compose, Python 3.10 or newer,
         halt
         OS
 
-   Expected: every lifecycle phase `SUCCESS` and `northstar-sco 1.0.0` next to the two `isc-supply-chain` modules. The package loads `HR.ExpiryAPI`, `HR.PeggingAPI` and `HR.Humidity.*`, registers `/api/hr/expiry`, `/api/hr/v1` and `/api/hr/humidity` with password authentication, and builds the humidity cube. Then run `sh humidity/install.sh` for the production items, the weather drop folder and the `HRHumidityAlert` KPI, and run the three checks from step 6. `zpm "uninstall northstar-sco"` removes the classes and the three REST apps.
+   Expected: every lifecycle phase `SUCCESS` and `northstar-sco 1.0.1` next to the two `isc-supply-chain` modules. The package loads `HR.ExpiryAPI`, `HR.PeggingAPI` and `HR.Humidity.*`, registers `/api/hr/expiry`, `/api/hr/v1` and `/api/hr/humidity` with password authentication, and builds the humidity cube. Then run `sh humidity/install.sh` for the production items, the weather drop folder and the `HRHumidityAlert` KPI, and run the three checks from step 6. `zpm "uninstall northstar-sco"` removes the classes and the three REST apps.
 
 7. Live read-only consumer checks (supplier report, expiry, actions, humidity):
 
