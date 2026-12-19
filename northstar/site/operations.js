@@ -264,90 +264,38 @@
     return name && name !== uid ? `${name} (${uid})` : (uid ?? 'Unavailable');
   }
 
+  function setDisconnected() {
+    const conn = document.querySelector('.connection');
+    if (conn) {
+      conn.classList.remove('is-live');
+      conn.setAttribute('aria-label', 'Connection status: SCO not connected');
+      const span = conn.querySelector('span');
+      if (span) span.textContent = 'SCO not connected';
+    }
+    const cockpit = document.querySelector('.cockpit-status');
+    if (cockpit) {
+      cockpit.classList.remove('is-live');
+      const b = cockpit.querySelector('b');
+      const small = cockpit.querySelector('small');
+      if (b) b.textContent = 'Presentation preview';
+      if (small) small.textContent = 'SCO disconnected · Freshness unknown';
+    }
+    for (const name of ['on-time', 'humidity', 'revenue', 'late']) setMetric(name, '—', 'Unavailable · SCO disconnected');
+  }
+
   async function hydrateBrief() {
-    if (!window.NorthstarConnection?.operations) return;
     if (!document.getElementById('priority-queue-body') && !document.querySelector('[data-brief-metric]')) return;
-    function renderHumidityCompare(output, data) {
-    const s = data.summary;
-    output.append(create('p', `Read-only SCO cycle diff · Calm (${data.baselineAsOf}) → Storm (${data.targetAsOf}) · ${data.locationId}`));
-    const strip = document.createElement('div');
-    strip.className = 'whatif-grid';
-    const cards = [
-      ['Lots at risk (Calm → Storm)', `${s.baselineLotsAtRisk} → ${s.targetLotsAtRisk} (${s.deltaLotsAtRisk >= 0 ? '+' : ''}${s.deltaLotsAtRisk})`],
-      ['Alert zones', `${s.baselineAlertZones.length} → ${s.targetAlertZones.length}${s.targetAlertZones.length ? ' (' + s.targetAlertZones.join(', ') + ')' : ''}`],
-      ['Open SCO issues (Storm)', String(s.targetOpenIssues)],
-    ];
-    for (const [lbl, val] of cards) {
-      const c = document.createElement('div'); c.className = 'whatif-card';
-      c.append(create('small', lbl), create('strong', val));
-      strip.append(c);
-    }
-    output.append(strip);
-    table(output,
-      ['Zone', 'Status (Calm → Storm)', 'RH % (Calm → Storm)', 'ΔRH (%)', 'Lots at risk (Calm → Storm)', 'Storm open issue UIDs'],
-      data.deltas.map(d => [
-        d.zoneId,
-        `${d.baselineStatus} → ${d.targetStatus}`,
-        `${d.baselineRH ?? '—'} → ${d.targetRH ?? '—'}`,
-        d.deltaRH == null ? '—' : `${d.deltaRH >= 0 ? '+' : ''}${d.deltaRH}`,
-        `${d.baselineLotsAtRisk} → ${d.targetLotsAtRisk} (${d.deltaLotsAtRisk >= 0 ? '+' : ''}${d.deltaLotsAtRisk})`,
-        issueDetails(d.openIssueUids),
-      ]),
-    );
-    for (const d of data.deltas) {
-      const bay = document.querySelector('.storage-bay[data-zone="' + d.zoneId + '"]');
-      if (bay) {
-        bay.dataset.humidityStatus = d.targetStatus;
-        bay.setAttribute('aria-label', `Synthetic zone ${d.zoneId}; ${d.targetStatus}; ${d.targetLotsAtRisk} lots at risk`);
-      }
-    }
-    const label = document.getElementById('humidity-source-label');
-    if (label) label.textContent = `SCO Calm → Storm diff · ${data.targetAsOf}`;
-  }
-
-  const compareBtn = document.getElementById('humidity-compare-btn');
-  if (compareBtn) {
-    if (!window.NorthstarConnection?.operations) {
-      compareBtn.disabled = true;
-    } else {
-      compareBtn.addEventListener('click', async () => {
-        const panel = compareBtn.closest('section');
-        const status = panel?.querySelector('[data-operation-status]');
-        const output = panel?.querySelector('[data-operation-output]');
-        if (!status || !output) return;
-        output.replaceChildren(); resetHumidity(); compareBtn.disabled = true;
-        status.textContent = 'Comparing Calm (06:00) vs Storm (12:00) cycles in SCO...';
-        try {
-          const res = await fetch(prefix + 'humidity-compare', {cache: 'no-store', signal: AbortSignal.timeout(35000)});
-          if (res.status === 404) {
-            status.textContent = 'One or both humidity cycles (06:00 / 12:00) have not been computed in SCO.';
-            return;
-          }
-          if (!res.ok) throw Error('Unavailable');
-          const body = await res.json();
-          if (body.schema !== 'northstar.operation.v1' || body.mode !== 'native' || body.operation !== 'humidity-compare') throw Error('Invalid response');
-          renderHumidityCompare(output, body.data);
-          status.textContent = 'Native SCO Calm vs Storm comparison · read-only.';
-        } catch (_) {
-          output.replaceChildren(); resetHumidity();
-          status.textContent = 'Native SCO humidity comparison unavailable; no fallback values.';
-        } finally {
-          compareBtn.disabled = false;
-        }
-      });
-    }
-  }
-
-  const refreshBtn = document.getElementById('brief-refresh');
+    if (!window.NorthstarConnection?.operations) return setDisconnected();
+    const refreshBtn = document.getElementById('brief-refresh');
     if (refreshBtn) { refreshBtn.hidden = false; refreshBtn.disabled = true; }
     try {
       const res = await fetch(prefix + 'brief', {cache: 'no-store', signal: AbortSignal.timeout(35000)});
-      if (!res.ok) return;
+      if (!res.ok) return setDisconnected();
       const body = await res.json();
-      if (body.schema !== 'northstar.operation.v1' || body.mode !== 'native' || body.operation !== 'brief') return;
+      if (body.schema !== 'northstar.operation.v1' || body.mode !== 'native' || body.operation !== 'brief') return setDisconnected();
       worstSupplierFromBrief = body.data?.supplierOnTime?.worstSupplier || null;
       renderBrief(body.data);
-    } catch (_) { /* keep honest disconnected state */ }
+    } catch (_) { setDisconnected(); }
     finally { if (refreshBtn) refreshBtn.disabled = false; }
   }
 
@@ -495,6 +443,9 @@
   const refreshBtn = document.getElementById('brief-refresh');
   if (refreshBtn && window.NorthstarConnection?.operations) {
     refreshBtn.addEventListener('click', () => { hydrateBrief(); });
+  }
+  if (globalThis.location?.hostname !== '127.0.0.1') {
+    for (const el of document.querySelectorAll('[data-local-only]')) el.hidden = true;
   }
   hydrateBrief().then(() => hydrateCatalog());
 })();

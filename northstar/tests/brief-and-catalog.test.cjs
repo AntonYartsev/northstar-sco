@@ -106,12 +106,13 @@ function metricCard() {
   };
 
   const fetched = [];
+  let briefOk = true;
   const context = {
     document, URLSearchParams, AbortSignal: { timeout: () => null },
     window: { NorthstarConnection: { operations: true } },
     fetch: async (url) => {
       fetched.push(url);
-      if (url.endsWith('/brief')) return { ok: true, status: 200, json: async () => briefPayload };
+      if (url.endsWith('/brief')) return briefOk ? { ok: true, status: 200, json: async () => briefPayload } : { ok: false, status: 503, json: async () => ({}) };
       if (url.endsWith('/catalog')) return { ok: true, status: 200, json: async () => catalogPayload };
       return { ok: false, status: 404, json: async () => ({}) };
     },
@@ -135,5 +136,14 @@ function metricCard() {
   assert.ok(presetBars.expiry.children.length >= 3, 'Expiry presets rendered');
   assert.ok(presetBars.scenario.children.length >= 4, 'Scenario presets rendered');
 
-  console.log('PASS brief-and-catalog: live metrics, priority queue, datalists, presets hydrated');
+  // A failed refresh must not leave stale live values or a "connecting" label.
+  briefOk = false;
+  refreshBtn.listeners.click();
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(metrics['revenue'].querySelector('strong').textContent, '—');
+  assert.equal(metrics['revenue'].querySelector('small').textContent, 'Unavailable · SCO disconnected');
+  assert.equal(conn.classList.has('is-live'), false);
+  assert.equal(conn.querySelector('span').textContent, 'SCO not connected');
+
+  console.log('PASS brief-and-catalog: live metrics, priority queue, datalists, presets hydrated; failed refresh shows disconnected');
 })();
