@@ -165,7 +165,7 @@
   function inspectZone(bay){
     document.querySelectorAll(".storage-bay").forEach(item=>item.classList.toggle("is-selected",item===bay));
     document.getElementById("layer-title").textContent=`${bay.dataset.zone} · ${t(zoneNames[bay.dataset.zone])} · ${t("synthetic model")}`;
-    document.getElementById("layer-description").textContent=t("Synthetic zone identity · inventory and humidity values unavailable");
+    document.getElementById("layer-description").textContent=t("SYNTHETIC DETAIL / NOT LIVE DATA");
     window.NorthstarWarehouse.select(bay.dataset.zone);
     publish("spatial-zone-inspection");
   }
@@ -192,11 +192,32 @@
   });
   const sequence = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
   let sequencePosition = 0;
-  function celebrate() {
-    const message = document.getElementById("holiday-msg");
-    message.hidden = false;
-    message.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const layer=document.createElement('div');
+  layer.className='ns-holiday-layer';
+  layer.setAttribute('aria-hidden','true');
+  const message=document.getElementById('holiday-msg');
+  message.append(layer);
+  // A paused corner keeps its position without spending frames off screen.
+  if ('IntersectionObserver' in window) {
+    const visibility = new IntersectionObserver(([entry]) => {
+      message.classList.toggle('offscreen', !entry.isIntersecting);
+    });
+    visibility.observe(message);
   }
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const holidayState={active:false};
+  function snow(){layer.replaceChildren();if(!holidayState.active||reduce.matches)return;for(let i=0;i<25;i++){const s=document.createElement('i');s.style.setProperty('--x',`${(i*37)%101}%`);s.style.setProperty('--d',`${5+(i%9)}s`);s.style.setProperty('--delay',`${-(i%11)}s`);s.style.setProperty('--size',`${2+(i%4)}px`);layer.append(s);}}
+
+  function celebrate() {
+    holidayState.active = !holidayState.active;
+    message.hidden = !holidayState.active;
+    if (holidayState.active) message.scrollIntoView({block:'nearest'});
+    document.getElementById('holiday').setAttribute('aria-pressed',String(holidayState.active));
+    snow();
+    window.dispatchEvent(new CustomEvent('northstar:holiday-state',{detail:{...holidayState}}));
+  }
+  reduce.addEventListener('change',snow);
+  document.addEventListener('visibilitychange',()=>message.classList.toggle('paused',document.hidden));
   document.getElementById("holiday").addEventListener("click", celebrate);
   document.addEventListener("keydown", event => {
     if (event.ctrlKey || event.metaKey || event.altKey || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName) || event.target.isContentEditable) return;
@@ -244,4 +265,211 @@
     const graphNode=document.querySelector(`[data-node="${node}"]`);
     if(graphNode) inspectGraphNode(graphNode);
   }
+})();
+
+(() => {
+  "use strict";
+
+  const q = (selector, root = document) => root.querySelector(selector);
+  const kinds = ["supplier", "expiry", "humidity", "inbound", "temperature", "capacity"];
+  function targets(kind) {
+    const cards = {supplier:['on-time'],humidity:['humidity'],inbound:['late','revenue'],expiry:[]};
+    return [...(cards[kind] || []).map(id => q('[data-brief-metric="'+id+'"]')),
+      ...document.querySelectorAll('[data-signal="'+kind+'"]')].filter(Boolean);
+  }
+
+  function deepTarget(kind) {
+    if (kind === "supplier") return document.getElementById("supplier-report-panel");
+    if (kind === "expiry") return q('form[data-hr-operation="expiry"]')?.closest(".panel");
+    if (kind === "humidity") return q('form[data-hr-operation="humidity"]')?.closest(".panel");
+    if (kind === "inbound") return q('form[data-hr-operation="actions"]')?.closest(".panel");
+    return null;
+  }
+
+  function deepEligible(condition) {
+    return !condition.facts.summaryOnly && condition.status === "known" && (condition.evidenceClass === "native-read" || (condition.kind === "humidity" && condition.evidenceClass === "synthetic-qualified"));
+  }
+
+  function layerFor(node, kind) {
+    const className = kind === "humidity" ? "ev2-atmosphere-layer" : "ev2-state-layer";
+    let layer = q("." + className, node);
+    if (!layer) {
+      layer = document.createElement("span");
+      layer.className = className;
+      layer.setAttribute("aria-hidden", "true");
+      node.prepend(layer);
+    }
+    return layer;
+  }
+
+  function clearNode(node, kind, condition) {
+    node.dataset.nsCondition = kind;
+    node.dataset.nsStatus = "unknown";
+    node.dataset.nsBand = "unknown";
+    node.dataset.nsEvidence = condition.evidenceClass || "unknown";
+    node.style.setProperty("--ns-severity", "0");
+    node.style.setProperty("--ns-structure-shift", "0px");
+    node.style.setProperty("--ns-structure-scale", "1");
+    node.style.setProperty("--ev2-material-intensity", "0");
+    node.style.setProperty("--ev2-rh-intensity", "0");
+    if (kind === "humidity") node.dataset.rhBand = "unknown";
+    else node.dataset.materialBand = "unknown";
+    q('.ev2-material-readout[data-material-kind="' + kind + '"]', node)?.remove();
+  }
+
+  function applyCondition(condition) {
+    const mapped = targets(condition.kind).map(node => ({node, deep:false}));
+    const deep = deepTarget(condition.kind);
+    if (deep) mapped.push({node:deep, deep:true});
+    for (const entry of mapped) {
+      const node = entry.node;
+
+      if (condition.status !== "known" || (entry.deep && !deepEligible(condition))) {
+        clearNode(node, condition.kind, condition);
+
+        continue;
+      }
+
+      const severity = Math.max(0, Math.min(1, Number(condition.severity) || 0));
+      node.dataset.nsCondition = condition.kind;
+      node.dataset.nsStatus = "known";
+      node.dataset.nsBand = condition.band;
+      node.dataset.nsEvidence = condition.evidenceClass || "unclassified";
+      node.style.setProperty("--ns-severity", severity.toFixed(3));
+      node.style.setProperty("--ns-structure-shift", (severity * 2.2).toFixed(2) + "px");
+      node.style.setProperty("--ns-structure-scale", (1 - severity * 0.004).toFixed(4));
+
+      layerFor(node, condition.kind);
+      if (condition.kind === "humidity") {
+        node.dataset.atmosphere = "humidity";
+        node.dataset.rhBand = condition.band;
+        node.style.setProperty("--ev2-rh-intensity", severity.toFixed(3));
+        node.style.setProperty("--ev2-rh", String(condition.facts?.peakRH ?? ""));
+      } else {
+        node.dataset.material = condition.kind;
+        node.dataset.materialBand = condition.band;
+        node.style.setProperty("--ev2-material-intensity", severity.toFixed(3));
+      }
+
+      if (!entry.deep && condition.kind === "humidity" && node.matches(".metric")) {
+        let note = q(".ev2-material-readout",node);
+        if (!note) {
+          note = document.createElement("small");
+          note.className = "ev2-material-readout";
+          note.dataset.materialKind = "humidity";
+          node.append(note);
+        }
+        const {fmt,t} = window.NorthstarI18n;
+        note.textContent = t("Peak RH")+" "+fmt.percent(condition.facts.peakRH/100)+" · "+t("synthetic model");
+      }
+    }
+  }
+
+  function applyField(state) {
+    const root = document.documentElement;
+    const aggregate = state.aggregate || {};
+    root.dataset.nsPressureBand = aggregate.pressureBand || "stable";
+    root.dataset.nsDominant = aggregate.dominant || "none";
+    root.dataset.nsCompound = String(aggregate.compound || 0);
+    root.style.setProperty("--ns-field-pressure", Number(aggregate.pressure || 0).toFixed(3));
+    root.style.setProperty("--ns-compound", String(aggregate.compound || 0));
+
+  }
+
+  function apply(state) {
+    if (!state || state.schema !== "northstar.condition-state.v1") return;
+    for (const kind of kinds) if (state.conditions?.[kind]) applyCondition(state.conditions[kind]);
+    applyField(state);
+  }
+
+  function init() {
+
+    window.addEventListener("northstar:locale", () => apply(engine.snapshot()));
+    const engine = window.NorthstarConditions;
+    if (engine?.snapshot) apply(engine.snapshot());
+    window.addEventListener("northstar:condition-state", event => apply(event.detail));
+  }
+
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
+})();
+// The host admits no vendor modules. Project the existing zone identities
+// into a lazy rack model and send selections through the original inspector.
+(() => {
+  const toggle = document.getElementById('space');
+  const status = document.getElementById('space-status');
+  const svg = document.getElementById('warehouse-twin');
+  const bays = [...svg.querySelectorAll('.storage-bay')];
+  let scene, floor, turn, legend, angle = -32;
+  let zones = window.NorthstarConditions.snapshot().conditions.humidity.facts.zones || [];
+  const {t,fmt} = window.NorthstarI18n;
+  function sync() {
+    status.textContent = t('synthetic model')+' · '+(zones.length ? 'SCO · '+t('Peak RH') : t('Not loaded'));
+    if (!scene) return;
+    turn.textContent = '↻ '+t('Rotate');
+    for (const [i,bay] of bays.entries()) {
+      const id = bay.dataset.zone;
+      const cell = floor.children[i];
+      const zone = zones.find(z=>z.zoneId === id);
+      const peak = Math.max(...[zone?.currentRH,zone?.maxRH].filter(Number.isFinite));
+      const label = id+' · SCO '+t('Peak RH')+' · '+(Number.isFinite(peak) ? fmt.percent(peak/100) : t('Not loaded'));
+      cell.setAttribute('aria-label',label);
+      cell.lastChild.textContent = String(i+1);
+      legend.children[i].textContent = (i+1)+'  '+label;
+      legend.children[i].setAttribute('aria-pressed',String(bay.classList.contains('is-selected')));
+      cell.style.setProperty('--wet',Number.isFinite(peak) ? Math.min(1,Math.max(0,(peak-55)/25)) : 0);
+      cell.setAttribute('aria-pressed',String(bay.classList.contains('is-selected')));
+    }
+  }
+  function build() {
+    scene = document.createElement('div');
+    scene.className = 'ns-model';
+    floor = document.createElement('div');
+    legend = document.createElement('div');
+    legend.className = 'layer-controls ns-legend';
+    scene.append(floor);
+    for (const bay of bays) {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      for (let j=0;j<3;j++) {
+        const rack = document.createElement('i');
+        rack.setAttribute('aria-hidden','true');
+        rack.append(document.createElement('span'));
+        rack.style.setProperty('--offset', (j * 31 + floor.childElementCount * 17) + '%');
+        rack.style.left = (9+j*30)+'%';
+        cell.append(rack);
+      }
+      cell.append(document.createElement('bdi'));
+      cell.onclick = () => {bay.dispatchEvent(new MouseEvent('click')); sync();};
+      const key = document.createElement('button');
+      key.type = 'button';
+      key.onclick = cell.onclick;
+      legend.append(key);
+      floor.append(cell);
+    }
+    turn = document.createElement('button');
+    turn.type = 'button';
+    turn.onclick = () => {
+      angle = (angle+90)%360;
+      floor.style.setProperty('--turn',angle+'deg');
+    };
+    toggle.after(turn);
+    svg.after(scene,legend);
+  }
+  function display(on) {
+    if (on && !scene) build();
+    if (scene) scene.hidden = turn.hidden = legend.hidden = !on;
+    svg.style.display = on ? 'none' : '';
+    toggle.setAttribute('aria-pressed',String(on));
+    sync();
+  }
+  toggle.disabled = !CSS.supports('transform-style','preserve-3d') || !bays.length;
+  toggle.onclick = () => display(toggle.getAttribute('aria-pressed') !== 'true');
+  document.querySelectorAll('button[data-layer]').forEach(btn=>btn.addEventListener('click',()=>display(false)));
+  window.addEventListener('northstar:humidity-cycle',e=>{
+    zones = e.detail.zones.filter(z=>Number.isFinite(z.currentRH)||Number.isFinite(z.maxRH));
+    sync();
+  });
+  window.addEventListener('northstar:humidity-clear',()=>{zones=[];sync();});
+  window.addEventListener('northstar:locale',sync);
+  sync();
 })();

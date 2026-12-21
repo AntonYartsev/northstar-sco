@@ -1,4 +1,237 @@
+// Condition engine runs before the single brief owner.
+if (window.addEventListener) (() => {
+  "use strict";
+
+  const kinds = Object.freeze(["supplier", "expiry", "humidity", "inbound", "temperature", "capacity"]);
+  const clamp = value => Math.max(0, Math.min(1, Number(value) || 0));
+  const finite = value => {
+    const number = typeof value === "number" ? value : NaN;
+    return Number.isFinite(number) ? number : null;
+  };
+  const copy = value => JSON.parse(JSON.stringify(value));
+  const state = Object.create(null);
+  const baseline = Object.create(null);
+  let revision = 0;
+
+  function unknown(kind, data = {}) {
+    return {
+      kind,
+      status: "unknown",
+      severity: 0,
+      band: "unknown",
+      readout: "",
+      source: data.source || "",
+      evidenceClass: data.evidenceClass || "unknown",
+      facts: {}
+    };
+  }
+
+  function normalize(kind, data = {}) {
+    if (!kinds.includes(kind) || data?.available === false) return unknown(kind, data);
+    const base = {
+      kind,
+      status: "known",
+      severity: 0,
+      band: "normal",
+      readout: "",
+      source: data.source || "",
+      evidenceClass: data.evidenceClass || "unclassified",
+      facts: {}
+    };
+
+    if (kind === "supplier") {
+      const score = finite(data.score);
+      if (score === null) return unknown(kind, data);
+      base.severity = clamp((75 - score) / 30);
+      base.band = score < 60 ? "degraded" : score < 70 ? "watch" : "healthy";
+      base.readout = score.toFixed(0) + "% weakest native KPI";
+      base.facts = {score};
+      return base;
+    }
+
+    if (kind === "expiry") {
+      const days = finite(data.daysToExpiry);
+      if (days === null) return unknown(kind, data);
+      base.severity = clamp((14 - days) / 14);
+      base.band = days <= 2 ? "critical" : days <= 7 ? "aging" : "fresh";
+      base.readout = days.toFixed(0) + " days to expiry";
+      base.facts = {daysToExpiry: days};
+      return base;
+    }
+
+    if (kind === "inbound") {
+      const lateLines = finite(data.lateLines);
+      const ordersAtRisk = finite(data.ordersAtRisk);
+      if (lateLines === null || ordersAtRisk === null) return unknown(kind, data);
+      base.severity = ordersAtRisk > 0 ? clamp(0.6 + ordersAtRisk / 20) : Math.min(0.55, clamp(lateLines / 90));
+      base.band = ordersAtRisk > 0 ? "blocked" : lateLines > 0 ? "watch" : "clear";
+      base.readout = lateLines.toFixed(0) + " late · " + ordersAtRisk.toFixed(0) + " firm orders at risk";
+      base.facts = {lateLines, ordersAtRisk};
+      return base;
+    }
+
+    if (kind === "humidity") {
+      const zones = Array.isArray(data.zones) ? data.zones : [];
+      const values = zones.flatMap(zone => [finite(zone.currentRH), finite(zone.maxRH)]).filter(value => value !== null && value >= 0 && value <= 100);
+      if (data.synthetic !== true || !values.length) return unknown(kind, data);
+      const peakRH = Math.max(...values);
+      base.severity = clamp((peakRH - 55) / 25);
+      base.band = peakRH >= 80 ? "saturated" : peakRH >= 70 ? "wet" : peakRH >= 62 ? "humid" : "normal";
+      base.readout = peakRH.toFixed(1) + "% RH · synthetic";
+      base.facts = {peakRH, zoneCount: zones.length, zones: copy(zones), summaryOnly: !!data.summaryOnly};
+      return base;
+    }
+
+    const severity = finite(data.severity);
+    if (severity === null || !data.band) return unknown(kind, data);
+    base.severity = clamp(severity);
+    base.band = String(data.band);
+    base.readout = data.readout ? String(data.readout) : "";
+    base.facts = data.facts && typeof data.facts === "object" ? copy(data.facts) : {};
+    return base;
+  }
+
+  function aggregate() {
+    const conditions = kinds.map(kind => state[kind]).filter(Boolean);
+    const known = conditions.filter(condition => condition.status === "known");
+    const dominant = known.reduce((best, condition) => !best || condition.severity > best.severity ? condition : best, null);
+    const pressure = dominant?.severity || 0;
+    const active = known.filter(condition => condition.severity >= 0.2);
+    const pressureBand = pressure >= 0.8 ? "critical" : pressure >= 0.6 ? "strained" : pressure >= 0.3 ? "watch" : "stable";
+    return {
+      pressure,
+      pressureBand,
+      dominant: dominant ? dominant.kind : null,
+      active: active.map(condition => condition.kind),
+      compound: active.length,
+      knownCount: known.length,
+      unknownCount: conditions.length - known.length
+    };
+  }
+
+  function snapshot() {
+    return {
+      schema: "northstar.condition-state.v1",
+      revision,
+      conditions: Object.fromEntries(kinds.map(kind => [kind, copy(state[kind])])),
+      aggregate: aggregate()
+    };
+  }
+
+  function emit() {
+    revision += 1;
+    const current = snapshot();
+    if (typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent("northstar:condition-state", {detail: current}));
+    }
+    return current;
+  }
+
+  function set(kind, data = {}, options = {}) {
+    if (!kinds.includes(kind)) return snapshot();
+    state[kind] = normalize(kind, data);
+    return options.silent ? snapshot() : emit();
+  }
+
+  function restore(kind) {
+    if (!kinds.includes(kind)) return snapshot();
+    state[kind] = baseline[kind] ? copy(baseline[kind]) : unknown(kind);
+    return emit();
+  }
+
+  for (const kind of kinds) {
+    baseline[kind] = unknown(kind);
+    state[kind] = unknown(kind);
+  }
+
+  window.addEventListener("northstar:material-state", event => {
+    const detail = event.detail || {};
+    if (!kinds.includes(detail.kind)) return;
+    if (detail.available === false && detail.evidenceClass === "native-read") restore(detail.kind);
+    else set(detail.kind, detail);
+  });
+  window.addEventListener("northstar:humidity-cycle", event => {
+    set("humidity", {
+      ...(event.detail || {}),
+      source: event.detail?.source || "SCO synthetic completed cycle",
+      evidenceClass: event.detail?.evidenceClass || "synthetic-qualified"
+    });
+  });
+  window.addEventListener("northstar:humidity-clear", () => {
+    set("humidity", {available: false, source: "humidity cycle cleared", evidenceClass: "synthetic-qualified"});
+  });
+
+  window.NorthstarConditions = Object.freeze({
+    kinds,
+    set,
+    restore,
+    snapshot,
+    normalize: (kind, data) => copy(normalize(kind, data))
+  });
+
+  emit();
+})();
 (() => {
+  let latest, exposure, cycleTicket = 0, expiryTicket = 0;
+  function emit(name, detail) {
+    if (window.dispatchEvent) window.dispatchEvent(new CustomEvent('northstar:' + name, {detail}));
+  }
+  function material(kind, facts) {
+    emit('material-state', {kind, evidenceClass:'native-read', ...facts});
+  }
+  function clearCycle() {
+    cycleTicket++;
+    emit('humidity-clear');
+  }
+  function publishCycle(data, summaryOnly = false) {
+    const ids = new Set(['Z-DOCK','Z-BULK','Z-PICK','Z-PACK']);
+    if (data?.synthetic !== true || data.current === false || data.locationId !== 'LOC-WARE-001' ||
+        !Number.isFinite(Date.parse(data.asOf)) || !Array.isArray(data.zones) ||
+        data.zones.length !== 4 || !data.zones.every(z => ids.delete(z?.zoneId))) return;
+    const rh = v => Number.isFinite(v) && v >= 0 && v <= 100 ? v : null;
+    const zones = data.zones.map(z => ({zoneId:z.zoneId, currentRH:rh(z.current?.rh),
+      maxRH:z.forecast48h?.readings === 0 ? null : rh(z.forecast48h?.maxRH)}));
+    emit('humidity-cycle', {zones, synthetic:true, source:data.asOf, summaryOnly});
+  }
+  // Summary counts carry no RH. Join only the same completed cycle and
+  // discard replies overtaken by a comparison, refresh or disconnect.
+  async function readCycle(summary) {
+    clearCycle();
+    const ticket = cycleTicket;
+    if (!window.dispatchEvent || summary?.synthetic !== true || !summary.asOf) return;
+    try {
+      const res = await fetch(prefix+'humidity', {cache:'no-store', signal:AbortSignal.timeout(35000)});
+      if (!res.ok) return;
+      const body = await res.json();
+      if (ticket === cycleTicket && body.schema === 'northstar.operation.v1' &&
+          body.mode === 'native' && body.operation === 'humidity' && body.data?.asOf === summary.asOf)
+        publishCycle(body.data,true);
+    } catch { /* Unknown until the next successful read. */ }
+  }
+  function localizeBrief() {
+    if (!window.NorthstarI18n) return;
+    const {t,fmt} = window.NorthstarI18n;
+    const money = n => Number.isFinite(n) ? fmt.number(n,{style:'currency',currency:'USD',maximumFractionDigits:0}) : t('Unavailable');
+    const label = (n,key) => fmt.number(n)+' '+t(key);
+    document.getElementById('shift').textContent = '+'+fmt.number(3,{style:'unit',unit:'day',unitDisplay:'short'});
+    if (!latest) {
+      if (latest === null) for (const id of ['humidity','on-time','revenue','late']) setMetric(id,'—',t('Unavailable · SCO disconnected'));
+      return;
+    }
+    if (!delay.hidden) delay.querySelector('strong').textContent = money(exposure);
+    const {supplierOnTime:s,humidity:h,inbound:i,priorities} = latest;
+    const missing = t('Unavailable');
+    setMetric('on-time',fmt.percent(s?.onTimePct == null ? null : s.onTimePct/100,{minimumFractionDigits:1,maximumFractionDigits:1}),
+      s ? fmt.number(s.onTimeCount)+'/'+fmt.number(s.deliveredCount)+' · '+label(s.supplierCount,'suppliers') : missing);
+    setMetric('humidity',h ? label(h.lotsAtRisk,'lots') : t('No cycle'),
+      h ? [...h.alertZones,...h.watchZones].map(id=>'\u2066'+id+'\u2069').concat(label(h.openIssues,'SCO issues')).join(' · ') : missing);
+    setMetric('revenue',i?.currency === 'USD' ? money(i.valueAtRisk) : fmt.currency(i?.valueAtRisk,i?.currency || 'USD'),i ? label(i.ordersAtRisk,'firm orders at risk') : missing);
+    setMetric('late',fmt.number(i?.lateLines),i ? label(i.impactedLines,'impacted inbound lines') : missing);
+    document.getElementById('priority-queue-pill').textContent = t('live signals')+' · '+fmt.number(priorities.length);
+  }
+  window.addEventListener?.('northstar:locale',localizeBrief);
+  window.addEventListener?.('DOMContentLoaded',localizeBrief);
+
   const prefix = '/api/hr/v1/northstar/';
   const create = (tag, value) => { const el = document.createElement(tag); el.textContent = value ?? 'Unavailable'; return el; };
   function table(output, columns, rows) {
@@ -35,6 +268,7 @@
     return details;
   }
   function resetHumidity() {
+    clearCycle();
     document.querySelectorAll('[data-zone][data-humidity-status]').forEach(el => {
       el.removeAttribute('data-humidity-status'); el.setAttribute('aria-label','Inspect synthetic zone '+el.dataset.zone);
     });
@@ -131,6 +365,8 @@
     }
     form.addEventListener('submit', async event => {
       event.preventDefault(); output.replaceChildren(); if(op === 'humidity') resetHumidity(); button.disabled = true;
+      if (op === 'expiry') material('expiry', {available:false});
+      const ticket = cycleTicket, lotTicket = expiryTicket;
       status.textContent = 'Requesting native SCO data...';
       try {
         const params = new URLSearchParams([...new FormData(form)].filter(([, value]) => value !== ''));
@@ -145,7 +381,11 @@
         if (!res.ok) throw Error('Unavailable');
         const body = await res.json();
         if (body.schema !== 'northstar.operation.v1' || body.mode !== 'native' || body.operation !== op) throw Error('Invalid response');
-        render(output, op, body.data); status.textContent = 'Native SCO response · Source completeness not established by this view.';
+        if (op === 'humidity' && ticket !== cycleTicket || op === 'expiry' && lotTicket !== expiryTicket) return;
+        render(output, op, body.data);
+        if (op === 'humidity') publishCycle(body.data);
+        if (op === 'expiry') material('expiry', {daysToExpiry: Math.ceil((Date.parse(body.data.lot.expirationDate) - Date.parse(body.data.asOf)) / 86400000)});
+        status.textContent = 'Native SCO response · Source completeness not established by this view.';
       } catch (_) { output.replaceChildren(); if(op==='humidity') resetHumidity(); status.textContent = 'Native SCO operation unavailable; no fallback values.'; }
       finally { button.disabled = false; }
     });
@@ -235,6 +475,7 @@
       pill.classList.add('live-pill');
     }
     const container = document.getElementById('priority-queue-body');
+    if (container && !data.priorities.length) container.replaceChildren();
     if (container && Array.isArray(data.priorities) && data.priorities.length) {
       const list = document.createElement('div');
       list.className = 'priority-list';
@@ -242,6 +483,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'priority-card';
+        btn.setAttribute?.('data-signal', item.category);
         const badge = create('span', item.severity.toUpperCase());
         badge.className = 'priority-badge sev-' + item.severity;
         const body = document.createElement('div');
@@ -265,6 +507,11 @@
   }
 
   function setDisconnected() {
+    latest = null;
+    worstSupplierFromBrief = null;
+    expiryTicket++;
+    resetHumidity();
+    for (const kind of ['supplier','expiry','inbound']) material(kind, {available:false});
     const conn = document.querySelector('.connection');
     if (conn) {
       conn.classList.remove('is-live');
@@ -289,9 +536,43 @@
     }
     const container = document.getElementById('priority-queue-body');
     if (container) container.replaceChildren(create('p', 'Priority queue unavailable · SCO disconnected'));
+    localizeBrief();
+  }
+
+  // Forecast is optional. A failure here must never disconnect the firm-order brief.
+  const delay = document.getElementById('delay-brief');
+  let scenarioRequest;
+  async function showDelay(asOf) {
+    if (!delay || !asOf) return;
+    const fields = {asOf: asOf.slice(0, 10), shiftDays: '3', supplierId: 'SUP-0004'};
+    const request = new AbortController();
+    scenarioRequest = request;
+    const timeout = setTimeout(() => request.abort(), 35000);
+    try {
+      const res = await fetch(prefix + 'scenario?' + new URLSearchParams(fields),
+        {cache: 'no-store', signal: request.signal});
+      if (!res.ok) return;
+      const {schema, mode, operation, data} = await res.json();
+      const value = data?.delta?.missedWeekValue;
+      if (request.signal.aborted || schema !== 'northstar.operation.v1' || mode !== 'native' ||
+          operation !== 'scenario' || data?.supplierId !== fields.supplierId ||
+          data.asOf?.slice(0, 10) !== fields.asOf || data.shiftDays !== 3 || !Number.isFinite(value)) return;
+      const amount = delay.querySelector('strong');
+      amount.textContent = formatMoney(value, 'USD');
+      delay.onclick = () => {
+        runPreset('scenario', fields);
+        document.querySelector('form[data-hr-operation="scenario"]').closest('section').scrollIntoView();
+      };
+      exposure = value;
+      delay.hidden = false;
+      localizeBrief();
+    } catch { /* Leave the scenario hidden when unavailable. */ }
+    finally { clearTimeout(timeout); }
   }
 
   async function hydrateBrief() {
+    scenarioRequest?.abort();
+    if (delay) delay.hidden = true;
     if (!document.getElementById('priority-queue-body') && !document.querySelector('[data-brief-metric]')) return;
     if (!window.NorthstarConnection?.operations) return setDisconnected();
     const refreshBtn = document.getElementById('brief-refresh');
@@ -303,6 +584,12 @@
       if (body.schema !== 'northstar.operation.v1' || body.mode !== 'native' || body.operation !== 'brief') return setDisconnected();
       worstSupplierFromBrief = body.data?.supplierOnTime?.worstSupplier || null;
       renderBrief(body.data);
+      latest = body.data;
+      material('supplier', {score:latest.supplierOnTime?.worstSupplier?.onTimePct});
+      material('inbound', {lateLines:latest.inbound?.lateLines, ordersAtRisk:latest.inbound?.ordersAtRisk});
+      readCycle(latest.humidity);
+      localizeBrief();
+      showDelay(body.data.asOf);
     } catch (_) { setDisconnected(); }
     finally { if (refreshBtn) refreshBtn.disabled = false; }
   }
@@ -426,6 +713,7 @@
         const output = panel?.querySelector('[data-operation-output]');
         if (!status || !output) return;
         output.replaceChildren(); resetHumidity(); compareBtn.disabled = true;
+        const comparison = cycleTicket;
         status.textContent = 'Comparing Calm (06:00) vs Storm (12:00) cycles in SCO...';
         try {
           const res = await fetch(prefix + 'humidity-compare', {cache: 'no-store', signal: AbortSignal.timeout(35000)});
@@ -436,9 +724,11 @@
           if (!res.ok) throw Error('Unavailable');
           const body = await res.json();
           if (body.schema !== 'northstar.operation.v1' || body.mode !== 'native' || body.operation !== 'humidity-compare') throw Error('Invalid response');
+          if (comparison !== cycleTicket) return;
           renderHumidityCompare(output, body.data);
           status.textContent = 'Native SCO Calm vs Storm comparison · read-only.';
         } catch (_) {
+          if (comparison !== cycleTicket) return;
           output.replaceChildren(); resetHumidity();
           status.textContent = 'Native SCO humidity comparison unavailable; no fallback values.';
         } finally {
